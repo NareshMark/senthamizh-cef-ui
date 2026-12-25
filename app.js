@@ -104,7 +104,15 @@ document.addEventListener("pointerup", (e) => {
       } else if (target.classList.contains("inv-slot")) {
         const toSide = target.dataset.side;
         const toSlot = parseInt(target.dataset.slot, 10);
-        moveInventoryItem(dragState.side, dragState.slot, toSide, toSlot);
+        if (dragState.side === "left" && toSide === "right") {
+          // Drag from Player Inventory -> Ground Items = DROP onto ground!
+          const amount = Math.max(1, parseInt($("inv-amount").value, 10) || 1);
+          const itemId = dragState.item.id ?? dragState.slot;
+          emitRawToGame("inv:drop", `${itemId} ${amount}`);
+        } else if (dragState.side === "left" && toSide === "left") {
+          // Drag within Player Inventory = swap/reorder slot
+          moveInventoryItem(dragState.side, dragState.slot, toSide, toSlot);
+        }
       }
     }
   }
