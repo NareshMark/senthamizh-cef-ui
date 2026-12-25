@@ -15,6 +15,8 @@ let selectedInvItem = null;
 let invLeftItems = [];
 let invRightItems = [];
 let dragState = null;
+let dragGhost = null;
+let dragMoved = false;
 
 function rerenderInventories() {
   renderInventoryGrid("inv-grid-left", invLeftItems, 20, true);
@@ -45,28 +47,75 @@ function moveInventoryItem(fromSide, fromSlot, toSide, toSlot) {
   });
 }
 
-function bindActionDropZone(btnId, actionEvent) {
-  const btn = $(btnId);
-  if (!btn) return;
-  btn.addEventListener("dragover", (e) => {
-    if (!dragState) return;
-    e.preventDefault();
-    btn.classList.add("drag-over");
+function cleanupDrag() {
+  if (dragGhost) {
+    dragGhost.remove();
+    dragGhost = null;
+  }
+  document.querySelectorAll(".dragging, .drag-over").forEach((el) => {
+    el.classList.remove("dragging", "drag-over");
   });
-  btn.addEventListener("dragleave", () => btn.classList.remove("drag-over"));
-  btn.addEventListener("drop", (e) => {
-    e.preventDefault();
-    btn.classList.remove("drag-over");
-    if (!dragState) return;
-    const amount = Math.max(1, parseInt($("inv-amount").value, 10) || 1);
-    emitToGame(actionEvent, {
-      item: dragState.item.id ?? dragState.item.name,
-      slot: dragState.slot,
-      side: dragState.side,
-      amount,
-    });
-    dragState = null;
-  });
+  dragState = null;
+  dragMoved = false;
+}
+
+function getDropTarget(x, y) {
+  const el = document.elementFromPoint(x, y);
+  if (!el) return null;
+  return el.closest(".inv-slot, #inv-use, #inv-give");
+}
+
+// Custom pointer drag-and-drop (works 100% inside samp-cef OSR, Android WebView & browsers)
+document.addEventListener("pointermove", (e) => {
+  if (!dragState) return;
+  const dx = Math.abs(e.clientX - dragState.startX);
+  const dy = Math.abs(e.clientY - dragState.startY);
+  if (!dragMoved && (dx > 5 || dy > 5)) {
+    dragMoved = true;
+    $("inv-tooltip").classList.add("hidden");
+    dragState.sourceEl.classList.add("dragging");
+    dragGhost = document.createElement("div");
+    dragGhost.className = "drag-ghost";
+    dragGhost.innerHTML = (window.getItemIconSVG ? window.getItemIconSVG(dragState.item.name) : "") +
+      `<span class="slot-name" style="margin-top:2px;">${dragState.item.name}</span>`;
+    document.body.appendChild(dragGhost);
+  }
+  if (!dragMoved || !dragGhost) return;
+  dragGhost.style.left = e.clientX + "px";
+  dragGhost.style.top = e.clientY + "px";
+
+  document.querySelectorAll(".drag-over").forEach((el) => el.classList.remove("drag-over"));
+  const target = getDropTarget(e.clientX, e.clientY);
+  if (target && target !== dragState.sourceEl) {
+    target.classList.add("drag-over");
+  }
+});
+
+document.addEventListener("pointerup", (e) => {
+  if (!dragState) return;
+  if (dragMoved) {
+    const target = getDropTarget(e.clientX, e.clientY);
+    if (target) {
+      if (target.id === "inv-use" || target.id === "inv-give") {
+        const amount = Math.max(1, parseInt($("inv-amount").value, 10) || 1);
+        emitToGame(target.id === "inv-use" ? "inv:use" : "inv:give", {
+          item: dragState.item.id ?? dragState.item.name,
+          slot: dragState.slot,
+          side: dragState.side,
+          amount,
+        });
+      } else if (target.classList.contains("inv-slot")) {
+        const toSide = target.dataset.side;
+        const toSlot = parseInt(target.dataset.slot, 10);
+        moveInventoryItem(dragState.side, dragState.slot, toSide, toSlot);
+      }
+    }
+  }
+  cleanupDrag();
+});
+
+function bindActionDropZone() {
+  // Handled by global pointerup above (works in samp-cef OSR)
 }
 
 function renderInventoryGrid(gridId, items, totalSlots = 20, showHotbar = false) {
@@ -82,21 +131,6 @@ function renderInventoryGrid(gridId, items, totalSlots = 20, showHotbar = false)
     slot.dataset.side = side;
     slot.dataset.slot = String(i);
 
-    // Every slot accepts drops (reorder or transfer left <-> right)
-    slot.addEventListener("dragover", (e) => {
-      if (!dragState) return;
-      e.preventDefault();
-      slot.classList.add("drag-over");
-    });
-    slot.addEventListener("dragleave", () => slot.classList.remove("drag-over"));
-    slot.addEventListener("drop", (e) => {
-      e.preventDefault();
-      slot.classList.remove("drag-over");
-      if (!dragState) return;
-      moveInventoryItem(dragState.side, dragState.slot, side, i);
-      dragState = null;
-    });
-
     if (showHotbar && i < 4) {
       const badge = document.createElement("span");
       badge.className = "slot-hotbar";
@@ -105,20 +139,11 @@ function renderInventoryGrid(gridId, items, totalSlots = 20, showHotbar = false)
     }
 
     if (item) {
-      slot.draggable = true;
-      slot.addEventListener("dragstart", (e) => {
-        dragState = { side, slot: i, item };
-        slot.classList.add("dragging");
-        $("inv-tooltip").classList.add("hidden");
-        if (e.dataTransfer) {
-          e.dataTransfer.effectAllowed = "move";
-          e.dataTransfer.setData("text/plain", `${side}:${i}`);
-        }
-      });
-      slot.addEventListener("dragend", () => {
-        slot.classList.remove("dragging");
-        document.querySelectorAll(".drag-over").forEach((el) => el.classList.remove("drag-over"));
-        dragState = null;
+      slot.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0 && e.pointerType === "mouse") return;
+        e.preventDefault();
+        dragState = { side, slot: i, item, sourceEl: slot, startX: e.clientX, startY: e.clientY };
+        dragMoved = false;
       });
 
       const meta = document.createElement("div");
@@ -127,7 +152,7 @@ function renderInventoryGrid(gridId, items, totalSlots = 20, showHotbar = false)
 
       const icon = document.createElement("div");
       icon.className = "slot-icon";
-      icon.textContent = item.icon || "📦";
+      icon.innerHTML = window.getItemIconSVG ? window.getItemIconSVG(item.name) : "";
 
       const name = document.createElement("div");
       name.className = "slot-name";
@@ -138,6 +163,7 @@ function renderInventoryGrid(gridId, items, totalSlots = 20, showHotbar = false)
       slot.appendChild(name);
 
       slot.addEventListener("click", () => {
+        if (dragMoved) return;
         document.querySelectorAll(".inv-slot.selected").forEach((s) => s.classList.remove("selected"));
         slot.classList.add("selected");
         selectedInvItem = { ...item, slot: i, side };
