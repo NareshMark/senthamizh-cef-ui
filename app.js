@@ -11,6 +11,152 @@ const CIRCUMFERENCE = 2 * Math.PI * 18; // r = 18
 const MAX_SPEED_KMH = 240;
 
 let authMode = "login";
+let selectedInvItem = null;
+let invLeftItems = [];
+let invRightItems = [];
+let dragState = null;
+
+function rerenderInventories() {
+  renderInventoryGrid("inv-grid-left", invLeftItems, 20, true);
+  renderInventoryGrid("inv-grid-right", invRightItems, 20, false);
+}
+
+function moveInventoryItem(fromSide, fromSlot, toSide, toSlot) {
+  if (fromSide === toSide && fromSlot === toSlot) return;
+  const srcArr = fromSide === "left" ? invLeftItems : invRightItems;
+  const dstArr = toSide === "left" ? invLeftItems : invRightItems;
+  const srcItem = srcArr[fromSlot];
+  if (!srcItem) return;
+
+  const dstItem = dstArr[toSlot] || null;
+  dstArr[toSlot] = srcItem;
+  srcArr[fromSlot] = dstItem;
+
+  selectedInvItem = null;
+  rerenderInventories();
+
+  emitToGame("inv:move", {
+    fromSide,
+    fromSlot,
+    toSide,
+    toSlot,
+    item: srcItem.id ?? srcItem.name,
+    amount: Math.max(1, parseInt($("inv-amount").value, 10) || srcItem.amount || 1),
+  });
+}
+
+function bindActionDropZone(btnId, actionEvent) {
+  const btn = $(btnId);
+  if (!btn) return;
+  btn.addEventListener("dragover", (e) => {
+    if (!dragState) return;
+    e.preventDefault();
+    btn.classList.add("drag-over");
+  });
+  btn.addEventListener("dragleave", () => btn.classList.remove("drag-over"));
+  btn.addEventListener("drop", (e) => {
+    e.preventDefault();
+    btn.classList.remove("drag-over");
+    if (!dragState) return;
+    const amount = Math.max(1, parseInt($("inv-amount").value, 10) || 1);
+    emitToGame(actionEvent, {
+      item: dragState.item.id ?? dragState.item.name,
+      slot: dragState.slot,
+      side: dragState.side,
+      amount,
+    });
+    dragState = null;
+  });
+}
+
+function renderInventoryGrid(gridId, items, totalSlots = 20, showHotbar = false) {
+  const grid = $(gridId);
+  if (!grid) return;
+  grid.innerHTML = "";
+  const side = gridId === "inv-grid-left" ? "left" : "right";
+  const list = Array.isArray(items) ? items : [];
+  for (let i = 0; i < totalSlots; i++) {
+    const item = list[i];
+    const slot = document.createElement("div");
+    slot.className = "inv-slot" + (item ? "" : " empty");
+    slot.dataset.side = side;
+    slot.dataset.slot = String(i);
+
+    // Every slot accepts drops (reorder or transfer left <-> right)
+    slot.addEventListener("dragover", (e) => {
+      if (!dragState) return;
+      e.preventDefault();
+      slot.classList.add("drag-over");
+    });
+    slot.addEventListener("dragleave", () => slot.classList.remove("drag-over"));
+    slot.addEventListener("drop", (e) => {
+      e.preventDefault();
+      slot.classList.remove("drag-over");
+      if (!dragState) return;
+      moveInventoryItem(dragState.side, dragState.slot, side, i);
+      dragState = null;
+    });
+
+    if (showHotbar && i < 4) {
+      const badge = document.createElement("span");
+      badge.className = "slot-hotbar";
+      badge.textContent = String(i + 1);
+      slot.appendChild(badge);
+    }
+
+    if (item) {
+      slot.draggable = true;
+      slot.addEventListener("dragstart", (e) => {
+        dragState = { side, slot: i, item };
+        slot.classList.add("dragging");
+        $("inv-tooltip").classList.add("hidden");
+        if (e.dataTransfer) {
+          e.dataTransfer.effectAllowed = "move";
+          e.dataTransfer.setData("text/plain", `${side}:${i}`);
+        }
+      });
+      slot.addEventListener("dragend", () => {
+        slot.classList.remove("dragging");
+        document.querySelectorAll(".drag-over").forEach((el) => el.classList.remove("drag-over"));
+        dragState = null;
+      });
+
+      const meta = document.createElement("div");
+      meta.className = "slot-meta";
+      meta.textContent = `${item.weight || ""} ${item.amount || 1}x`.trim();
+
+      const icon = document.createElement("div");
+      icon.className = "slot-icon";
+      icon.textContent = item.icon || "📦";
+
+      const name = document.createElement("div");
+      name.className = "slot-name";
+      name.textContent = item.name || "Item";
+
+      slot.appendChild(meta);
+      slot.appendChild(icon);
+      slot.appendChild(name);
+
+      slot.addEventListener("click", () => {
+        document.querySelectorAll(".inv-slot.selected").forEach((s) => s.classList.remove("selected"));
+        slot.classList.add("selected");
+        selectedInvItem = { ...item, slot: i, side };
+      });
+      slot.addEventListener("mousemove", (e) => {
+        if (dragState) return;
+        const tip = $("inv-tooltip");
+        tip.textContent = `${item.name} (${item.amount || 1}x)`;
+        tip.style.left = (e.clientX + 12) + "px";
+        tip.style.top = (e.clientY + 12) + "px";
+        tip.classList.remove("hidden");
+      });
+      slot.addEventListener("mouseleave", () => {
+        $("inv-tooltip").classList.add("hidden");
+      });
+    }
+    grid.appendChild(slot);
+  }
+}
 
 function setRing(id, percent) {
   const el = $(id);
@@ -138,6 +284,31 @@ function handleEvent(event, data) {
       setSeatbeltState(Boolean(data.belt));
       break;
     }
+
+    case "inv:show": {
+      $("inv-player-name").textContent = data.playerName || "Player Inventory";
+      const w = Number(data.weight || 0);
+      const mw = Number(data.maxWeight || 250);
+      $("inv-weight").textContent = `${w.toFixed(2)}/${mw}kg`;
+      $("inv-weight-fill").style.width = clamp((w / mw) * 100) + "%";
+      $("inv-right-title").textContent = data.rightTitle || "Ground / Stash";
+      const rw = Number(data.rightWeight || 0);
+      const rmw = Number(data.rightMaxWeight || 250);
+      $("inv-right-weight").textContent = `${rw.toFixed(2)}/${rmw}kg`;
+      $("inv-right-fill").style.width = clamp((rw / rmw) * 100) + "%";
+      selectedInvItem = null;
+      invLeftItems = Array.from({ length: 20 }, (_, i) => (data.items && data.items[i]) ? data.items[i] : null);
+      invRightItems = Array.from({ length: 20 }, (_, i) => (data.rightItems && data.rightItems[i]) ? data.rightItems[i] : null);
+      rerenderInventories();
+      $("inv-screen").classList.remove("hidden");
+      break;
+    }
+
+    case "inv:hide":
+      $("inv-screen").classList.add("hidden");
+      $("inv-tooltip").classList.add("hidden");
+      selectedInvItem = null;
+      break;
   }
 }
 
@@ -156,10 +327,29 @@ if (typeof window.cef !== "undefined" && typeof window.cef.on === "function") {
     "hud:show", "hud:hide", "hud:update",
     "mic:state",
     "speedo:show", "speedo:hide", "speedo:update",
+    "inv:show", "inv:hide",
   ].forEach((ev) => {
     window.cef.on(ev, (payload) => handleEvent(ev, payload));
   });
 }
+
+// Inventory action buttons
+$("inv-use").addEventListener("click", () => {
+  if (!selectedInvItem) return;
+  const amount = Math.max(1, parseInt($("inv-amount").value, 10) || 1);
+  emitToGame("inv:use", { item: selectedInvItem.id ?? selectedInvItem.name, slot: selectedInvItem.slot, amount });
+});
+$("inv-give").addEventListener("click", () => {
+  if (!selectedInvItem) return;
+  const amount = Math.max(1, parseInt($("inv-amount").value, 10) || 1);
+  emitToGame("inv:give", { item: selectedInvItem.id ?? selectedInvItem.name, slot: selectedInvItem.slot, amount });
+});
+$("inv-close").addEventListener("click", () => {
+  handleEvent("inv:hide");
+  emitToGame("inv:close", {});
+});
+bindActionDropZone("inv-use", "inv:use");
+bindActionDropZone("inv-give", "inv:give");
 
 // Form submission
 $("auth-form").addEventListener("submit", (e) => {
@@ -209,7 +399,29 @@ if (location.search.includes("preview=") || !isInGame) {
   makeBtn("Toggle Mic", () => { sim.mic = !sim.mic; applySim(); });
   makeBtn("Toggle Vehicle", () => { sim.inVeh = !sim.inVeh; applySim(); });
   makeBtn("Toggle Seatbelt", () => { sim.inVeh = true; sim.belt = !sim.belt; applySim(); });
-  makeBtn("Login Screen", () => { handleEvent("hud:hide"); handleEvent("auth:show", { mode: "login", username: "Petta_Mark" }); });
+  makeBtn("Login Screen", () => { handleEvent("hud:hide"); handleEvent("inv:hide"); handleEvent("auth:show", { mode: "login", username: "Petta_Mark" }); });
+  makeBtn("Inventory", () => {
+    handleEvent("inv:show", {
+      playerName: "Petta Mark",
+      weight: 39.835,
+      maxWeight: 250,
+      items: [
+        { name: "Biryani", icon: "🍛", weight: "9.00kg", amount: 9 },
+        { name: "Amma Tea", icon: "☕", weight: "7.00kg", amount: 7 },
+        { name: "Phone", icon: "📱", weight: "150g", amount: 1 },
+        { name: "Repair Kit", icon: "🧰", weight: "6.00kg", amount: 6 },
+        { name: "Car License", icon: "🪪", weight: "220g", amount: 1 },
+        { name: "Boom Box", icon: "📻", weight: "1.00kg", amount: 1 },
+        { name: "Weapon License", icon: "📄", weight: "220g", amount: 1 },
+        { name: "Parachute", icon: "🪂", weight: "8.00kg", amount: 1 },
+        { name: "Money", icon: "💵", weight: "", amount: 20538 },
+      ],
+      rightTitle: "Ground / Stash",
+      rightWeight: 0,
+      rightMaxWeight: 250,
+      rightItems: [],
+    });
+  });
   makeBtn("HUD", applySim);
   document.body.appendChild(bar);
 

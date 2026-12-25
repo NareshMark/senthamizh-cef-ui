@@ -34,6 +34,40 @@
     <img src="logo.png" alt="Senthamizh Re-Rise" />
   </div>
 
+  <!-- FIVEM-STYLE DUAL-GRID INVENTORY UI -->
+  <div id="inv-screen" class="inv-overlay hidden">
+    <div class="inv-layout">
+      <!-- Left: Player Inventory -->
+      <div class="inv-panel">
+        <div class="inv-head">
+          <span id="inv-player-name" class="inv-title">Player Inventory</span>
+          <span id="inv-weight" class="inv-weight">0.00 / 250kg</span>
+        </div>
+        <div class="inv-weight-bar"><div id="inv-weight-fill" class="inv-weight-fill"></div></div>
+        <div id="inv-grid-left" class="inv-grid"></div>
+      </div>
+
+      <!-- Center: Actions -->
+      <div class="inv-actions">
+        <input id="inv-amount" class="inv-amount" type="number" min="1" value="1" />
+        <button id="inv-use" class="inv-btn primary">USE</button>
+        <button id="inv-give" class="inv-btn">GIVE</button>
+        <button id="inv-close" class="inv-btn danger">CLOSE</button>
+      </div>
+
+      <!-- Right: Secondary / Ground / Trunk / Stash -->
+      <div class="inv-panel">
+        <div class="inv-head">
+          <span id="inv-right-title" class="inv-title">Ground / Stash</span>
+          <span id="inv-right-weight" class="inv-weight">0.00 / 250kg</span>
+        </div>
+        <div class="inv-weight-bar"><div id="inv-right-fill" class="inv-weight-fill"></div></div>
+        <div id="inv-grid-right" class="inv-grid"></div>
+      </div>
+    </div>
+    <div id="inv-tooltip" class="inv-tooltip hidden"></div>
+  </div>
+
   <!-- FIVEM-STYLE BOTTOM-CENTER CIRCULAR RING HUD -->
   <div id="hud" class="hud-dock hidden">
     <!-- Seatbelt (Vehicle only: Red = OFF, Green = ON — crisp icon matching reference) -->
