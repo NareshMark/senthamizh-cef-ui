@@ -62,7 +62,7 @@ function cleanupDrag() {
 function getDropTarget(x, y) {
   const el = document.elementFromPoint(x, y);
   if (!el) return null;
-  return el.closest(".inv-slot, #inv-use, #inv-give");
+  return el.closest(".inv-slot, #inv-use, #inv-give, #inv-drop");
 }
 
 // Custom pointer drag-and-drop (works 100% inside samp-cef OSR, Android WebView & browsers)
@@ -96,14 +96,11 @@ document.addEventListener("pointerup", (e) => {
   if (dragMoved) {
     const target = getDropTarget(e.clientX, e.clientY);
     if (target) {
-      if (target.id === "inv-use" || target.id === "inv-give") {
+      if (target.id === "inv-use" || target.id === "inv-give" || target.id === "inv-drop") {
         const amount = Math.max(1, parseInt($("inv-amount").value, 10) || 1);
-        emitToGame(target.id === "inv-use" ? "inv:use" : "inv:give", {
-          item: dragState.item.id ?? dragState.item.name,
-          slot: dragState.slot,
-          side: dragState.side,
-          amount,
-        });
+        const itemId = dragState.item.id ?? dragState.slot;
+        const evName = target.id === "inv-use" ? "inv:use" : (target.id === "inv-give" ? "inv:give" : "inv:drop");
+        emitRawToGame(evName, `${itemId} ${amount}`);
       } else if (target.classList.contains("inv-slot")) {
         const toSide = target.dataset.side;
         const toSlot = parseInt(target.dataset.slot, 10);
@@ -213,6 +210,15 @@ function setVehicleVisible(inVehicle) {
   $("wrap-seatbelt").classList.toggle("hidden-pop", !inVehicle);
   $("wrap-fuel").classList.toggle("hidden-pop", !inVehicle);
   $("wrap-speed").classList.toggle("hidden-pop", !inVehicle);
+}
+
+function emitRawToGame(event, rawStr) {
+  if (typeof window.cef !== "undefined" && typeof window.cef.emit === "function") {
+    window.cef.emit(event, String(rawStr));
+  }
+  if (typeof window.SAMPBridge !== "undefined" && typeof window.SAMPBridge.sendEvent === "function") {
+    window.SAMPBridge.sendEvent(event, String(rawStr));
+  }
 }
 
 function emitToGame(event, payload = {}) {
@@ -359,23 +365,29 @@ if (typeof window.cef !== "undefined" && typeof window.cef.on === "function") {
   });
 }
 
-// Inventory action buttons
+// Inventory action buttons (sends "itemId amount" for instant Pawn sscanf)
 $("inv-use").addEventListener("click", () => {
   if (!selectedInvItem) return;
   const amount = Math.max(1, parseInt($("inv-amount").value, 10) || 1);
-  emitToGame("inv:use", { item: selectedInvItem.id ?? selectedInvItem.name, slot: selectedInvItem.slot, amount });
+  const itemId = selectedInvItem.id ?? selectedInvItem.slot;
+  emitRawToGame("inv:use", `${itemId} ${amount}`);
 });
 $("inv-give").addEventListener("click", () => {
   if (!selectedInvItem) return;
   const amount = Math.max(1, parseInt($("inv-amount").value, 10) || 1);
-  emitToGame("inv:give", { item: selectedInvItem.id ?? selectedInvItem.name, slot: selectedInvItem.slot, amount });
+  const itemId = selectedInvItem.id ?? selectedInvItem.slot;
+  emitRawToGame("inv:give", `${itemId} ${amount}`);
+});
+$("inv-drop").addEventListener("click", () => {
+  if (!selectedInvItem) return;
+  const amount = Math.max(1, parseInt($("inv-amount").value, 10) || 1);
+  const itemId = selectedInvItem.id ?? selectedInvItem.slot;
+  emitRawToGame("inv:drop", `${itemId} ${amount}`);
 });
 $("inv-close").addEventListener("click", () => {
   handleEvent("inv:hide");
   emitToGame("inv:close", {});
 });
-bindActionDropZone("inv-use", "inv:use");
-bindActionDropZone("inv-give", "inv:give");
 
 // Form submission
 $("auth-form").addEventListener("submit", (e) => {

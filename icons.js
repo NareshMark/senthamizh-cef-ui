@@ -5,7 +5,7 @@
  */
 (function () {
   const wrap = (inner) =>
-    `<svg viewBox="0 0 64 64" width="46" height="46" xmlns="http://www.w3.org/2000/svg" style="display:block;filter:drop-shadow(0 3px 5px rgba(0,0,0,0.45))">${inner}</svg>`;
+    `<svg viewBox="0 0 64 64" width="46" height="46" xmlns="http://www.w3.org/2000/svg" style="display:block">${inner}</svg>`;
 
   const ICONS = {
     cash: wrap(`
