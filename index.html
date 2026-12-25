@@ -29,19 +29,19 @@
     </div>
   </div>
 
+  <!-- TOP-RIGHT SERVER LOGO (replaces old top-center SEN THAMIZH TextDraw) -->
+  <div id="server-logo" class="server-logo hidden">
+    <img src="logo.png" alt="Senthamizh Re-Rise" />
+  </div>
+
   <!-- FIVEM-STYLE BOTTOM-CENTER CIRCULAR RING HUD -->
   <div id="hud" class="hud-dock hidden">
-    <!-- Seatbelt (Vehicle only: Red = OFF, Green = ON) -->
-    <div id="wrap-seatbelt" class="ring-wrap vehicle-only hidden-pop" title="Seatbelt">
-      <svg viewBox="0 0 44 44" class="ring-svg">
-        <circle class="ring-bg" cx="22" cy="22" r="18" />
-        <circle id="ring-seatbelt" class="ring-fg belt-off" cx="22" cy="22" r="18" />
+    <!-- Seatbelt (Vehicle only: Red = OFF, Green = ON — crisp icon matching reference) -->
+    <div id="wrap-seatbelt" class="seatbelt-icon vehicle-only hidden-pop belt-off" title="Seatbelt">
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Zm-3.2 6.8L16.2 16l-1.4 1.4-2.8-2.8V22h-2v-6.4L7.2 12.8l1.6-4Zm5.9-.3c.8.3 1.3 1 1.3 1.9V14l-3.6-3.6 2.3-1.9Z"/>
+        <path class="belt-slash" d="M3.27 2L2 3.27l18.73 18.73L22 20.73 3.27 2Z"/>
       </svg>
-      <div class="ring-icon">
-        <svg viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Zm-3.2 6.8L16.2 16l-1.4 1.4-2.8-2.8V22h-2v-6.4L7.2 12.8l1.6-4Zm5.9-.3c.8.3 1.3 1 1.3 1.9V14l-3.6-3.6 2.3-1.9Z"/>
-        </svg>
-      </div>
     </div>
 
     <!-- Mic (Idle = Grey, Speaking = Yellow) -->
@@ -109,21 +109,28 @@
       </div>
     </div>
 
-    <!-- Fuel Gauge (Vehicle only) -->
+    <!-- Fuel Gauge Circle (Vehicle only: Fuel Pump icon inside white ring) -->
     <div id="wrap-fuel" class="ring-wrap vehicle-only hidden-pop" title="Fuel">
       <svg viewBox="0 0 44 44" class="ring-svg">
         <circle class="ring-bg" cx="22" cy="22" r="18" />
         <circle id="ring-fuel" class="ring-fg fuel" cx="22" cy="22" r="18" />
       </svg>
-      <div class="ring-icon fuel-num-wrap">
-        <span id="val-fuel" class="fuel-num">100</span>
+      <div class="ring-icon">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M19.77 7.23l.01-.01-3.72-3.72L15 4.56l2.11 2.11A2.49 2.49 0 0 0 15.5 9a2.5 2.5 0 0 0 2.5 2.5c.36 0 .69-.08 1-.21v7.21a1 1 0 0 1-2 0V14a2 2 0 0 0-2-2h-1V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v16h10v-7.5h1.5v5a2.5 2.5 0 0 0 5 0V9c0-.69-.28-1.32-.73-1.77ZM12 10H6V5h6v5Z"/>
+        </svg>
       </div>
     </div>
 
-    <!-- Speed KM/H (Vehicle only) -->
-    <div id="wrap-speed" class="speed-pill hidden-pop">
-      <span id="spd-value" class="spd-num">0</span>
-      <span class="spd-unit">KM/H</span>
+    <!-- Speed Circle (Vehicle only: Speed number inside white progress ring, exact reference match) -->
+    <div id="wrap-speed" class="ring-wrap vehicle-only hidden-pop" title="Speed">
+      <svg viewBox="0 0 44 44" class="ring-svg">
+        <circle class="ring-bg" cx="22" cy="22" r="18" />
+        <circle id="ring-speed" class="ring-fg speed" cx="22" cy="22" r="18" />
+      </svg>
+      <div class="ring-icon">
+        <span id="spd-value" class="spd-circle-num">0</span>
+      </div>
     </div>
 
     <!-- Player ID -->

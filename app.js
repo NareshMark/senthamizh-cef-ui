@@ -8,6 +8,7 @@
 const $ = (id) => document.getElementById(id);
 const clamp = (v, min = 0, max = 100) => Math.max(min, Math.min(max, Number(v) || 0));
 const CIRCUMFERENCE = 2 * Math.PI * 18; // r = 18
+const MAX_SPEED_KMH = 240;
 
 let authMode = "login";
 
@@ -30,11 +31,8 @@ function setMicState(speaking) {
 }
 
 function setSeatbeltState(on) {
-  const ring = $("ring-seatbelt");
   const wrap = $("wrap-seatbelt");
-  if (!ring || !wrap) return;
-  ring.classList.toggle("belt-on", Boolean(on));
-  ring.classList.toggle("belt-off", !on);
+  if (!wrap) return;
   wrap.classList.toggle("belt-on", Boolean(on));
   wrap.classList.toggle("belt-off", !on);
 }
@@ -89,10 +87,12 @@ function handleEvent(event, data) {
 
     case "hud:show":
       $("hud").classList.remove("hidden");
+      $("server-logo").classList.remove("hidden");
       break;
 
     case "hud:hide":
       $("hud").classList.add("hidden");
+      $("server-logo").classList.add("hidden");
       break;
 
     case "hud:update": {
@@ -130,9 +130,10 @@ function handleEvent(event, data) {
       break;
 
     case "speedo:update": {
+      const speed = Math.max(0, Math.round(data.speed || 0));
       const fuel = clamp(data.fuel ?? 100);
-      $("spd-value").textContent = String(Math.max(0, Math.round(data.speed || 0)));
-      $("val-fuel").textContent = Math.round(fuel);
+      $("spd-value").textContent = String(speed);
+      setRing("ring-speed", (speed / MAX_SPEED_KMH) * 100);
       setRing("ring-fuel", fuel);
       setSeatbeltState(Boolean(data.belt));
       break;
@@ -180,7 +181,7 @@ const isInGame =
 if (location.search.includes("preview=") || !isInGame) {
   document.body.style.background = "linear-gradient(135deg, #2b3445 0%, #141922 60%, #0a0d12 100%)";
 
-  let sim = { playerid: 248, health: 92, armour: 0, eat: 75, drink: 68, mic: false, inVeh: false, belt: false, speed: 118, fuel: 82 };
+  let sim = { playerid: 376, health: 92, armour: 0, eat: 75, drink: 68, mic: false, inVeh: true, belt: false, speed: 196, fuel: 82 };
 
   const applySim = () => {
     handleEvent("auth:hide");
