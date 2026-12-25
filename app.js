@@ -111,8 +111,10 @@ document.addEventListener("pointerup", (e) => {
   cleanupDrag();
 });
 
-function bindActionDropZone() {
-  // Handled by global pointerup above (works in samp-cef OSR)
+function selectSlot(slot, item, side, i) {
+  document.querySelectorAll(".inv-slot.selected").forEach((s) => s.classList.remove("selected"));
+  slot.classList.add("selected");
+  selectedInvItem = { ...item, slot: i, side };
 }
 
 function renderInventoryGrid(gridId, items, totalSlots = 20, showHotbar = false) {
@@ -138,7 +140,7 @@ function renderInventoryGrid(gridId, items, totalSlots = 20, showHotbar = false)
     if (item) {
       slot.addEventListener("pointerdown", (e) => {
         if (e.button !== 0 && e.pointerType === "mouse") return;
-        e.preventDefault();
+        selectSlot(slot, item, side, i);
         dragState = { side, slot: i, item, sourceEl: slot, startX: e.clientX, startY: e.clientY };
         dragMoved = false;
       });
@@ -160,10 +162,12 @@ function renderInventoryGrid(gridId, items, totalSlots = 20, showHotbar = false)
       slot.appendChild(name);
 
       slot.addEventListener("click", () => {
-        if (dragMoved) return;
-        document.querySelectorAll(".inv-slot.selected").forEach((s) => s.classList.remove("selected"));
-        slot.classList.add("selected");
-        selectedInvItem = { ...item, slot: i, side };
+        selectSlot(slot, item, side, i);
+      });
+      slot.addEventListener("dblclick", () => {
+        const amount = Math.max(1, parseInt($("inv-amount").value, 10) || 1);
+        const itemId = item.id ?? i;
+        emitRawToGame("inv:use", `${itemId} ${amount}`);
       });
       slot.addEventListener("mousemove", (e) => {
         if (dragState) return;
