@@ -1,0 +1,199 @@
+:root {
+  --orange: #FF6B00;
+  --green: #00E676;
+  --blue: #38BDF8;
+  --yellow: #FACC15;
+  --red: #FF4D4F;
+  --glass: rgba(11, 14, 20, 0.78);
+  --border: rgba(255, 107, 0, 0.4);
+  --text: #F5F7FA;
+  --muted: #9AA4B2;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  color: var(--text);
+}
+
+.hidden { display: none !important; }
+
+/* ---------- AUTH MODAL ---------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(5, 7, 11, 0.72);
+  backdrop-filter: blur(8px);
+}
+
+.auth-card {
+  width: 360px;
+  padding: 28px 26px;
+  border-radius: 16px;
+  background: rgba(14, 18, 26, 0.94);
+  border: 1px solid var(--border);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.auth-logo {
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  object-fit: cover;
+  filter: drop-shadow(0 0 18px rgba(255, 107, 0, 0.45));
+  margin-bottom: 4px;
+}
+
+.auth-card h1 { font-size: 22px; font-weight: 800; }
+.auth-sub { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+
+#auth-form { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+.input-group { display: flex; flex-direction: column; gap: 5px; }
+.input-group label { font-size: 10px; font-weight: 700; color: var(--muted); letter-spacing: 0.8px; }
+.input-group input {
+  padding: 11px 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(7, 9, 13, 0.9);
+  color: var(--text);
+  font-size: 14px;
+  outline: none;
+  user-select: text;
+}
+.input-group input:focus { border-color: var(--orange); }
+.input-group input[readonly] { color: var(--green); font-weight: 700; }
+
+.auth-error { min-height: 16px; font-size: 12px; color: var(--red); font-weight: 600; text-align: center; }
+
+.btn-primary {
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--orange), #FF8F00);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(255, 107, 0, 0.35);
+}
+.btn-primary:hover { filter: brightness(1.06); }
+
+/* ---------- HUD ---------- */
+.hud {
+  position: fixed;
+  top: 18px;
+  right: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 215px;
+  pointer-events: none;
+}
+
+.hud-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.hud-logo { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+.hud-title { display: flex; flex-direction: column; align-items: flex-end; }
+.hud-title .brand { font-size: 11px; letter-spacing: 0.8px; color: var(--text); text-shadow: 0 1px 4px rgba(0,0,0,0.8); }
+.hud-title .brand b { color: var(--orange); }
+.id-badge {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--green);
+  background: rgba(0, 230, 118, 0.16);
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+
+.hud-money-card, .hud-bars {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 9px 12px;
+  backdrop-filter: blur(8px);
+}
+
+.money-row { display: flex; justify-content: space-between; align-items: center; }
+.money-row + .money-row { margin-top: 3px; }
+.tag { font-size: 10px; font-weight: 700; color: var(--muted); letter-spacing: 0.6px; }
+.cash { font-size: 15px; font-weight: 800; color: var(--green); }
+.bank { font-size: 13px; font-weight: 700; color: var(--text); }
+
+.hud-bars { display: flex; flex-direction: column; gap: 6px; }
+.bar-item { display: flex; align-items: center; gap: 7px; }
+.bar-label { width: 30px; font-size: 9px; font-weight: 800; color: var(--muted); }
+.bar-val { width: 24px; text-align: right; font-size: 10px; font-weight: 700; }
+
+.bar-track {
+  flex: 1;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+.bar-fill.hp { background: var(--orange); width: 100%; }
+.bar-fill.ap { background: var(--green); width: 0%; }
+.bar-fill.eat { background: var(--yellow); width: 100%; }
+.bar-fill.drink { background: var(--blue); width: 100%; }
+.bar-fill.fuel { background: var(--orange); width: 100%; }
+
+/* ---------- SPEEDOMETER ---------- */
+.speedo {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  width: 215px;
+  padding: 12px 14px;
+  border-radius: 13px;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.speedo-main { display: flex; align-items: baseline; justify-content: flex-end; gap: 6px; }
+.spd-num { font-size: 38px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; color: var(--text); }
+.spd-unit { font-size: 11px; font-weight: 800; color: var(--orange); letter-spacing: 1px; }
+
+.fuel-row { display: flex; align-items: center; gap: 7px; }
+.fuel-label { font-size: 9px; font-weight: 800; color: var(--muted); }
+.fuel-val { font-size: 10px; font-weight: 700; width: 30px; text-align: right; }
+
+.spd-indicators { display: flex; justify-content: space-between; gap: 5px; }
+.ind {
+  flex: 1;
+  text-align: center;
+  padding: 3px 0;
+  border-radius: 6px;
+  font-size: 9px;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--muted);
+}
+.ind.on { background: rgba(0, 230, 118, 0.2); color: var(--green); border: 1px solid rgba(0, 230, 118, 0.45); }
