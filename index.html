@@ -29,68 +29,105 @@
     </div>
   </div>
 
-  <!-- MODERN RP HUD (Top-Right) -->
-  <div id="hud" class="hud hidden">
-    <div class="hud-header">
-      <img src="logo.png" alt="Logo" class="hud-logo" />
-      <div class="hud-title">
-        <span class="brand">SENTHAMIZH <b>RE-RISE</b></span>
-        <span class="id-badge">ID <span id="hud-id">0</span></span>
+  <!-- FIVEM-STYLE BOTTOM-CENTER CIRCULAR RING HUD -->
+  <div id="hud" class="hud-dock hidden">
+    <!-- Seatbelt (Vehicle only: Red = OFF, Green = ON) -->
+    <div id="wrap-seatbelt" class="ring-wrap vehicle-only hidden-pop" title="Seatbelt">
+      <svg viewBox="0 0 44 44" class="ring-svg">
+        <circle class="ring-bg" cx="22" cy="22" r="18" />
+        <circle id="ring-seatbelt" class="ring-fg belt-off" cx="22" cy="22" r="18" />
+      </svg>
+      <div class="ring-icon">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Zm-3.2 6.8L16.2 16l-1.4 1.4-2.8-2.8V22h-2v-6.4L7.2 12.8l1.6-4Zm5.9-.3c.8.3 1.3 1 1.3 1.9V14l-3.6-3.6 2.3-1.9Z"/>
+        </svg>
       </div>
     </div>
 
-    <div class="hud-money-card">
-      <div class="money-row">
-        <span class="tag">CASH</span>
-        <span id="hud-cash" class="cash">$0</span>
-      </div>
-      <div class="money-row">
-        <span class="tag">BANK</span>
-        <span id="hud-bank" class="bank">$0</span>
+    <!-- Mic (Idle = Grey, Speaking = Yellow) -->
+    <div id="wrap-mic" class="ring-wrap" title="Voice Mic">
+      <svg viewBox="0 0 44 44" class="ring-svg">
+        <circle class="ring-bg" cx="22" cy="22" r="18" />
+        <circle id="ring-mic" class="ring-fg mic-idle" cx="22" cy="22" r="18" />
+      </svg>
+      <div class="ring-icon">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3Zm5-3a1 1 0 1 1 2 0 7 7 0 0 1-6 6.92V21h3a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2h3v-3.08A7 7 0 0 1 5 11a1 1 0 1 1 2 0 5 5 0 0 0 10 0Z"/>
+        </svg>
       </div>
     </div>
 
-    <div class="hud-bars">
-      <div class="bar-item">
-        <span class="bar-label">HP</span>
-        <div class="bar-track"><div id="bar-hp" class="bar-fill hp"></div></div>
-        <span id="val-hp" class="bar-val">100</span>
-      </div>
-      <div class="bar-item">
-        <span class="bar-label">AP</span>
-        <div class="bar-track"><div id="bar-ap" class="bar-fill ap"></div></div>
-        <span id="val-ap" class="bar-val">0</span>
-      </div>
-      <div class="bar-item">
-        <span class="bar-label">FOOD</span>
-        <div class="bar-track"><div id="bar-eat" class="bar-fill eat"></div></div>
-        <span id="val-eat" class="bar-val">100</span>
-      </div>
-      <div class="bar-item">
-        <span class="bar-label">H2O</span>
-        <div class="bar-track"><div id="bar-drink" class="bar-fill drink"></div></div>
-        <span id="val-drink" class="bar-val">100</span>
+    <!-- Health (Green Heart) -->
+    <div id="wrap-hp" class="ring-wrap" title="Health">
+      <svg viewBox="0 0 44 44" class="ring-svg">
+        <circle class="ring-bg" cx="22" cy="22" r="18" />
+        <circle id="ring-hp" class="ring-fg hp" cx="22" cy="22" r="18" />
+      </svg>
+      <div class="ring-icon">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
       </div>
     </div>
-  </div>
 
-  <!-- SPEEDOMETER (Bottom-Right) -->
-  <div id="speedo" class="speedo hidden">
-    <div class="speedo-main">
-      <span id="spd-value" class="spd-num">000</span>
+    <!-- Armour (Blue Shield — AUTO-HIDES when 0, pops between Health & Hunger!) -->
+    <div id="wrap-ap" class="ring-wrap hidden-pop" title="Armour">
+      <svg viewBox="0 0 44 44" class="ring-svg">
+        <circle class="ring-bg" cx="22" cy="22" r="18" />
+        <circle id="ring-ap" class="ring-fg ap" cx="22" cy="22" r="18" />
+      </svg>
+      <div class="ring-icon">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3Z"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Hunger (Orange Burger) -->
+    <div id="wrap-eat" class="ring-wrap" title="Hunger">
+      <svg viewBox="0 0 44 44" class="ring-svg">
+        <circle class="ring-bg" cx="22" cy="22" r="18" />
+        <circle id="ring-eat" class="ring-fg eat" cx="22" cy="22" r="18" />
+      </svg>
+      <div class="ring-icon">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M4 10a8 6 0 0 1 16 0H4Zm-1 2h18a1 1 0 0 1 0 2H3a1 1 0 0 1 0-2Zm1 4h16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Thirst (Cyan Water Drop) -->
+    <div id="wrap-drink" class="ring-wrap" title="Thirst">
+      <svg viewBox="0 0 44 44" class="ring-svg">
+        <circle class="ring-bg" cx="22" cy="22" r="18" />
+        <circle id="ring-drink" class="ring-fg drink" cx="22" cy="22" r="18" />
+      </svg>
+      <div class="ring-icon">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0L12 2.69Z"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Fuel Gauge (Vehicle only) -->
+    <div id="wrap-fuel" class="ring-wrap vehicle-only hidden-pop" title="Fuel">
+      <svg viewBox="0 0 44 44" class="ring-svg">
+        <circle class="ring-bg" cx="22" cy="22" r="18" />
+        <circle id="ring-fuel" class="ring-fg fuel" cx="22" cy="22" r="18" />
+      </svg>
+      <div class="ring-icon fuel-num-wrap">
+        <span id="val-fuel" class="fuel-num">100</span>
+      </div>
+    </div>
+
+    <!-- Speed KM/H (Vehicle only) -->
+    <div id="wrap-speed" class="speed-pill hidden-pop">
+      <span id="spd-value" class="spd-num">0</span>
       <span class="spd-unit">KM/H</span>
     </div>
-    <div class="fuel-row">
-      <span class="fuel-label">FUEL</span>
-      <div class="bar-track"><div id="bar-fuel" class="bar-fill fuel"></div></div>
-      <span id="val-fuel" class="fuel-val">100%</span>
-    </div>
-    <div class="spd-indicators">
-      <span id="ind-eng" class="ind">ENG</span>
-      <span id="ind-light" class="ind">LGT</span>
-      <span id="ind-belt" class="ind">BLT</span>
-      <span id="ind-lock" class="ind">LCK</span>
-    </div>
+
+    <!-- Player ID -->
+    <div id="hud-id" class="hud-id">0</div>
   </div>
 
   <script src="app.js"></script>
