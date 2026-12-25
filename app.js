@@ -112,6 +112,12 @@ document.addEventListener("pointerup", (e) => {
         } else if (dragState.side === "left" && toSide === "left") {
           // Drag within Player Inventory = swap/reorder slot
           moveInventoryItem(dragState.side, dragState.slot, toSide, toSlot);
+        } else if (dragState.side === "right" && toSide === "left") {
+          // Drag from Ground Items -> Player Inventory = PICKUP!
+          const dropId = dragState.item.id;
+          if (typeof dropId !== "undefined") {
+            emitRawToGame("inv:pickup", String(dropId));
+          }
         }
       }
     }
@@ -173,6 +179,12 @@ function renderInventoryGrid(gridId, items, totalSlots = 20, showHotbar = false)
         selectSlot(slot, item, side, i);
       });
       slot.addEventListener("dblclick", () => {
+        if (side === "right") {
+          if (typeof item.id !== "undefined") {
+            emitRawToGame("inv:pickup", String(item.id));
+          }
+          return;
+        }
         const amount = Math.max(1, parseInt($("inv-amount").value, 10) || 1);
         const itemId = item.id ?? i;
         emitRawToGame("inv:use", `${itemId} ${amount}`);
@@ -340,6 +352,7 @@ function handleEvent(event, data) {
       const rmw = Number(data.rightMaxWeight || 250);
       $("inv-right-weight").textContent = `${rw.toFixed(2)}/${rmw}kg`;
       $("inv-right-fill").style.width = clamp((rw / rmw) * 100) + "%";
+      $("inv-placegun").classList.toggle("hidden", !data.holdingWeapon);
       selectedInvItem = null;
       invLeftItems = Array.from({ length: 20 }, (_, i) => (data.items && data.items[i]) ? data.items[i] : null);
       invRightItems = Array.from({ length: 20 }, (_, i) => (data.rightItems && data.rightItems[i]) ? data.rightItems[i] : null);
@@ -395,6 +408,9 @@ $("inv-drop").addEventListener("click", () => {
   const amount = Math.max(1, parseInt($("inv-amount").value, 10) || 1);
   const itemId = selectedInvItem.id ?? selectedInvItem.slot;
   emitRawToGame("inv:drop", `${itemId} ${amount}`);
+});
+$("inv-placegun").addEventListener("click", () => {
+  emitRawToGame("inv:placegun", "1");
 });
 $("inv-close").addEventListener("click", () => {
   handleEvent("inv:hide");
