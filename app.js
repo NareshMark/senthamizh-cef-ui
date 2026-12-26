@@ -10,6 +10,23 @@ const clamp = (v, min = 0, max = 100) => Math.max(min, Math.min(max, Number(v) |
 const CIRCUMFERENCE = 2 * Math.PI * 18; // r = 18
 const MAX_SPEED_KMH = 240;
 
+let iconsPreloaded = false;
+function preloadCoreIcons() {
+  if (iconsPreloaded) return;
+  iconsPreloaded = true;
+  const list = [
+    "money.png", "card_bank.png", "card_id.png", "phone.png", "radio.png",
+    "WEAPON_PISTOL.png", "WEAPON_COMBATPISTOL.png", "WEAPON_PISTOL50.png",
+    "WEAPON_KNIFE.png", "WEAPON_BAT.png", "ammo-9.png", "burger.png",
+    "water.png", "bandage.png", "medikit.png", "weed.png", "cigarette.png",
+    "advancedkit.png", "armour.png", "parachute.png", "WEAPON_PETROLCAN.png",
+  ];
+  list.forEach((file) => {
+    const img = new Image();
+    img.src = "images/" + file;
+  });
+}
+
 let authMode = "login";
 let selectedInvItem = null;
 let invLeftItems = [];
@@ -290,6 +307,7 @@ function handleEvent(event, data) {
     case "hud:show":
       $("hud").classList.remove("hidden");
       $("server-logo").classList.remove("hidden");
+      preloadCoreIcons();
       break;
 
     case "hud:hide":

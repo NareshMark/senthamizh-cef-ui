@@ -210,7 +210,7 @@
     `),
   };
 
-  const OX_BASE = "https://raw.githubusercontent.com/overextended/ox_inventory/main/web/images/";
+  const OX_BASE = "images/";
 
   window.getItemIconURL = function (itemName) {
     const n = String(itemName || "").toLowerCase();

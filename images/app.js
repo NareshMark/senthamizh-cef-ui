@@ -1,0 +1,519 @@
+/**
+ * Senthamizh RE-RISE — FiveM Circular Ring HUD Controller
+ * Supports:
+ *  - PC samp-cef (window.cef)
+ *  - PC Electron Overlay (window.overlayAPI)
+ *  - Android WebView (window.SAMPBridge + window.onSAMP)
+ */
+const $ = (id) => document.getElementById(id);
+const clamp = (v, min = 0, max = 100) => Math.max(min, Math.min(max, Number(v) || 0));
+const CIRCUMFERENCE = 2 * Math.PI * 18; // r = 18
+const MAX_SPEED_KMH = 240;
+
+let iconsPreloaded = false;
+function preloadCoreIcons() {
+  if (iconsPreloaded) return;
+  iconsPreloaded = true;
+  const list = [
+    "money.png", "card_bank.png", "card_id.png", "phone.png", "radio.png",
+    "WEAPON_PISTOL.png", "WEAPON_COMBATPISTOL.png", "WEAPON_PISTOL50.png",
+    "WEAPON_KNIFE.png", "WEAPON_BAT.png", "ammo-9.png", "burger.png",
+    "water.png", "bandage.png", "medikit.png", "weed.png", "cigarette.png",
+    "advancedkit.png", "armour.png", "parachute.png", "WEAPON_PETROLCAN.png",
+  ];
+  list.forEach((file) => {
+    const img = new Image();
+    img.src = "images/" + file;
+  });
+}
+
+let authMode = "login";
+let selectedInvItem = null;
+let invLeftItems = [];
+let invRightItems = [];
+let dragState = null;
+let dragGhost = null;
+let dragMoved = false;
+
+function rerenderInventories() {
+  renderInventoryGrid("inv-grid-left", invLeftItems, 20, true);
+  renderInventoryGrid("inv-grid-right", invRightItems, 20, false);
+}
+
+function moveInventoryItem(fromSide, fromSlot, toSide, toSlot) {
+  if (fromSide === toSide && fromSlot === toSlot) return;
+  const srcArr = fromSide === "left" ? invLeftItems : invRightItems;
+  const dstArr = toSide === "left" ? invLeftItems : invRightItems;
+  const srcItem = srcArr[fromSlot];
+  if (!srcItem) return;
+
+  const dstItem = dstArr[toSlot] || null;
+  dstArr[toSlot] = srcItem;
+  srcArr[fromSlot] = dstItem;
+
+  selectedInvItem = null;
+  rerenderInventories();
+
+  emitToGame("inv:move", {
+    fromSide,
+    fromSlot,
+    toSide,
+    toSlot,
+    item: srcItem.id ?? srcItem.name,
+    amount: Math.max(1, parseInt($("inv-amount").value, 10) || srcItem.amount || 1),
+  });
+}
+
+function cleanupDrag() {
+  if (dragGhost) {
+    dragGhost.remove();
+    dragGhost = null;
+  }
+  document.querySelectorAll(".dragging, .drag-over").forEach((el) => {
+    el.classList.remove("dragging", "drag-over");
+  });
+  dragState = null;
+  dragMoved = false;
+}
+
+function getDropTarget(x, y) {
+  const el = document.elementFromPoint(x, y);
+  if (!el) return null;
+  return el.closest(".inv-slot, #inv-use, #inv-give, #inv-drop");
+}
+
+// Custom pointer drag-and-drop (works 100% inside samp-cef OSR, Android WebView & browsers)
+document.addEventListener("pointermove", (e) => {
+  if (!dragState) return;
+  const dx = Math.abs(e.clientX - dragState.startX);
+  const dy = Math.abs(e.clientY - dragState.startY);
+  if (!dragMoved && (dx > 5 || dy > 5)) {
+    dragMoved = true;
+    $("inv-tooltip").classList.add("hidden");
+    dragState.sourceEl.classList.add("dragging");
+    dragGhost = document.createElement("div");
+    dragGhost.className = "drag-ghost";
+    dragGhost.innerHTML = (window.renderItemIcon ? window.renderItemIcon(dragState.item.name) : "") +
+      `<span class="slot-name" style="margin-top:2px;">${dragState.item.name}</span>`;
+    document.body.appendChild(dragGhost);
+  }
+  if (!dragMoved || !dragGhost) return;
+  dragGhost.style.left = e.clientX + "px";
+  dragGhost.style.top = e.clientY + "px";
+
+  document.querySelectorAll(".drag-over").forEach((el) => el.classList.remove("drag-over"));
+  const target = getDropTarget(e.clientX, e.clientY);
+  if (target && target !== dragState.sourceEl) {
+    target.classList.add("drag-over");
+  }
+});
+
+document.addEventListener("pointerup", (e) => {
+  if (!dragState) return;
+  if (dragMoved) {
+    const target = getDropTarget(e.clientX, e.clientY);
+    if (target) {
+      if (target.id === "inv-use" || target.id === "inv-give" || target.id === "inv-drop") {
+        const amount = Math.max(1, parseInt($("inv-amount").value, 10) || 1);
+        const itemId = dragState.item.id ?? dragState.slot;
+        const evName = target.id === "inv-use" ? "inv:use" : (target.id === "inv-give" ? "inv:give" : "inv:drop");
+        emitRawToGame(evName, `${itemId} ${amount}`);
+      } else if (target.classList.contains("inv-slot")) {
+        const toSide = target.dataset.side;
+        const toSlot = parseInt(target.dataset.slot, 10);
+        if (dragState.side === "left" && toSide === "right") {
+          // Drag from Player Inventory -> Ground Items = DROP onto ground!
+          const amount = Math.max(1, parseInt($("inv-amount").value, 10) || 1);
+          const itemId = dragState.item.id ?? dragState.slot;
+          emitRawToGame("inv:drop", `${itemId} ${amount}`);
+        } else if (dragState.side === "left" && toSide === "left") {
+          // Drag within Player Inventory = swap/reorder slot
+          moveInventoryItem(dragState.side, dragState.slot, toSide, toSlot);
+        } else if (dragState.side === "right" && toSide === "left") {
+          // Drag from Ground Items -> Player Inventory = PICKUP!
+          const dropId = dragState.item.id;
+          if (typeof dropId !== "undefined") {
+            emitRawToGame("inv:pickup", String(dropId));
+          }
+        }
+      }
+    }
+  }
+  cleanupDrag();
+});
+
+function selectSlot(slot, item, side, i) {
+  document.querySelectorAll(".inv-slot.selected").forEach((s) => s.classList.remove("selected"));
+  slot.classList.add("selected");
+  selectedInvItem = { ...item, slot: i, side };
+}
+
+function renderInventoryGrid(gridId, items, totalSlots = 20, showHotbar = false) {
+  const grid = $(gridId);
+  if (!grid) return;
+  grid.innerHTML = "";
+  const side = gridId === "inv-grid-left" ? "left" : "right";
+  const list = Array.isArray(items) ? items : [];
+  for (let i = 0; i < totalSlots; i++) {
+    const item = list[i];
+    const slot = document.createElement("div");
+    slot.className = "inv-slot" + (item ? "" : " empty");
+    slot.dataset.side = side;
+    slot.dataset.slot = String(i);
+
+    if (showHotbar && i < 5) {
+      const badge = document.createElement("span");
+      badge.className = "slot-hotbar";
+      badge.textContent = String(i + 1);
+      slot.appendChild(badge);
+    }
+
+    if (item) {
+      slot.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0 && e.pointerType === "mouse") return;
+        selectSlot(slot, item, side, i);
+        dragState = { side, slot: i, item, sourceEl: slot, startX: e.clientX, startY: e.clientY };
+        dragMoved = false;
+      });
+
+      const meta = document.createElement("div");
+      meta.className = "slot-meta";
+      meta.textContent = `${item.weight || ""} ${item.amount || 1}x`.trim();
+
+      const icon = document.createElement("div");
+      icon.className = "slot-icon";
+      icon.innerHTML = window.renderItemIcon ? window.renderItemIcon(item.name) : "";
+
+      const name = document.createElement("div");
+      name.className = "slot-name";
+      name.textContent = item.name || "Item";
+
+      slot.appendChild(meta);
+      slot.appendChild(icon);
+      slot.appendChild(name);
+
+      slot.addEventListener("click", () => {
+        selectSlot(slot, item, side, i);
+      });
+      slot.addEventListener("dblclick", () => {
+        if (side === "right") {
+          if (typeof item.id !== "undefined") {
+            emitRawToGame("inv:pickup", String(item.id));
+          }
+          return;
+        }
+        const amount = Math.max(1, parseInt($("inv-amount").value, 10) || 1);
+        const itemId = item.id ?? i;
+        emitRawToGame("inv:use", `${itemId} ${amount}`);
+      });
+      slot.addEventListener("mousemove", (e) => {
+        if (dragState) return;
+        const tip = $("inv-tooltip");
+        tip.textContent = `${item.name} (${item.amount || 1}x)`;
+        tip.style.left = (e.clientX + 12) + "px";
+        tip.style.top = (e.clientY + 12) + "px";
+        tip.classList.remove("hidden");
+      });
+      slot.addEventListener("mouseleave", () => {
+        $("inv-tooltip").classList.add("hidden");
+      });
+    }
+    grid.appendChild(slot);
+  }
+}
+
+function setRing(id, percent) {
+  const el = $(id);
+  if (!el) return;
+  const pct = clamp(percent);
+  const offset = CIRCUMFERENCE * (1 - pct / 100);
+  el.style.strokeDasharray = String(CIRCUMFERENCE);
+  el.style.strokeDashoffset = String(offset);
+}
+
+function setMicState(speaking) {
+  const ring = $("ring-mic");
+  const wrap = $("wrap-mic");
+  if (!ring || !wrap) return;
+  ring.classList.toggle("mic-active", Boolean(speaking));
+  ring.classList.toggle("mic-idle", !speaking);
+  wrap.classList.toggle("speaking", Boolean(speaking));
+}
+
+function setSeatbeltState(on) {
+  const wrap = $("wrap-seatbelt");
+  if (!wrap) return;
+  wrap.classList.toggle("belt-on", Boolean(on));
+  wrap.classList.toggle("belt-off", !on);
+}
+
+function setVehicleVisible(inVehicle) {
+  $("wrap-seatbelt").classList.toggle("hidden-pop", !inVehicle);
+  $("wrap-fuel").classList.toggle("hidden-pop", !inVehicle);
+  $("wrap-speed").classList.toggle("hidden-pop", !inVehicle);
+}
+
+function emitRawToGame(event, rawStr) {
+  if (typeof window.cef !== "undefined" && typeof window.cef.emit === "function") {
+    window.cef.emit(event, String(rawStr));
+  }
+  if (typeof window.SAMPBridge !== "undefined" && typeof window.SAMPBridge.sendEvent === "function") {
+    window.SAMPBridge.sendEvent(event, String(rawStr));
+  }
+}
+
+function emitToGame(event, payload = {}) {
+  const json = JSON.stringify(payload);
+  if (typeof window.overlayAPI !== "undefined" && typeof window.overlayAPI.sendEvent === "function") {
+    window.overlayAPI.sendEvent(event, payload);
+  }
+  if (typeof window.cef !== "undefined" && typeof window.cef.emit === "function") {
+    window.cef.emit(event, json);
+  }
+  if (typeof window.SAMPBridge !== "undefined" && typeof window.SAMPBridge.sendEvent === "function") {
+    window.SAMPBridge.sendEvent(event, json);
+  }
+}
+
+function handleEvent(event, data) {
+  if (typeof data === "string") {
+    try { data = JSON.parse(data); } catch (_) { data = {}; }
+  }
+  data = data || {};
+
+  switch (event) {
+    case "auth:show":
+      authMode = data.mode === "register" ? "register" : "login";
+      $("auth-title").textContent = authMode === "register" ? "Create Account" : "Welcome Back";
+      $("auth-subtitle").textContent =
+        authMode === "register"
+          ? "Register to start your Senthamizh RE-RISE journey"
+          : "Sign in to Senthamizh RE-RISE Roleplay";
+      $("auth-submit").textContent = authMode === "register" ? "REGISTER" : "LOGIN";
+      $("auth-user").value = data.username || "Player_Name";
+      $("auth-pass").value = "";
+      $("auth-error").textContent = "";
+      $("auth-screen").classList.remove("hidden");
+      break;
+
+    case "auth:hide":
+      $("auth-screen").classList.add("hidden");
+      break;
+
+    case "auth:error":
+      $("auth-error").textContent = data.message || "Invalid password.";
+      break;
+
+    case "hud:show":
+      $("hud").classList.remove("hidden");
+      $("server-logo").classList.remove("hidden");
+      preloadCoreIcons();
+      break;
+
+    case "hud:hide":
+      $("hud").classList.add("hidden");
+      $("server-logo").classList.add("hidden");
+      break;
+
+    case "hud:update": {
+      $("hud-id").textContent = data.playerid ?? 0;
+
+      const hp = clamp(data.health);
+      const ap = clamp(data.armour);
+      const eat = clamp(data.eat ?? 100);
+      const drink = clamp(data.drink ?? 100);
+
+      setRing("ring-hp", hp);
+      setRing("ring-ap", ap);
+      // Armour auto-hides when 0 and smoothly pops in between Health & Hunger when > 0
+      $("wrap-ap").classList.toggle("hidden-pop", ap <= 0);
+
+      setRing("ring-eat", eat);
+      setRing("ring-drink", drink);
+
+      if (typeof data.mic !== "undefined") {
+        setMicState(Boolean(data.mic));
+      }
+      break;
+    }
+
+    case "mic:state":
+      setMicState(Boolean(data.active ?? data.speaking));
+      break;
+
+    case "speedo:show":
+      setVehicleVisible(true);
+      break;
+
+    case "speedo:hide":
+      setVehicleVisible(false);
+      break;
+
+    case "speedo:update": {
+      const speed = Math.max(0, Math.round(data.speed || 0));
+      const fuel = clamp(data.fuel ?? 100);
+      $("spd-value").textContent = String(speed);
+      setRing("ring-speed", (speed / MAX_SPEED_KMH) * 100);
+      setRing("ring-fuel", fuel);
+      setSeatbeltState(Boolean(data.belt));
+      break;
+    }
+
+    case "inv:show": {
+      $("inv-player-name").textContent = data.playerName || "Player Inventory";
+      const w = Number(data.weight || 0);
+      const mw = Number(data.maxWeight || 250);
+      const pct = clamp((w / mw) * 100);
+      $("inv-weight").textContent = `${w.toFixed(2)}/${mw}kg`;
+      const wf = $("inv-weight-fill");
+      wf.style.width = pct + "%";
+      wf.style.background = pct >= 85 ? "#EF4444" : (pct >= 60 ? "#F59E0B" : "#22C55E");
+      $("inv-right-title").textContent = data.rightTitle || "Ground / Stash";
+      const rw = Number(data.rightWeight || 0);
+      const rmw = Number(data.rightMaxWeight || 250);
+      $("inv-right-weight").textContent = `${rw.toFixed(2)}/${rmw}kg`;
+      $("inv-right-fill").style.width = clamp((rw / rmw) * 100) + "%";
+      $("inv-placegun").classList.toggle("hidden", !data.holdingWeapon);
+      selectedInvItem = null;
+      invLeftItems = Array.from({ length: 20 }, (_, i) => (data.items && data.items[i]) ? data.items[i] : null);
+      invRightItems = Array.from({ length: 20 }, (_, i) => (data.rightItems && data.rightItems[i]) ? data.rightItems[i] : null);
+      rerenderInventories();
+      $("inv-screen").classList.remove("hidden");
+      break;
+    }
+
+    case "inv:hide":
+      $("inv-screen").classList.add("hidden");
+      $("inv-tooltip").classList.add("hidden");
+      selectedInvItem = null;
+      break;
+  }
+}
+
+// Android hook
+window.onSAMP = handleEvent;
+
+// PC Electron Transparent Overlay hook
+if (typeof window.overlayAPI !== "undefined" && typeof window.overlayAPI.onEvent === "function") {
+  window.overlayAPI.onEvent((ev, payload) => handleEvent(ev, payload));
+}
+
+// PC samp-cef hooks
+if (typeof window.cef !== "undefined" && typeof window.cef.on === "function") {
+  [
+    "auth:show", "auth:hide", "auth:error",
+    "hud:show", "hud:hide", "hud:update",
+    "mic:state",
+    "speedo:show", "speedo:hide", "speedo:update",
+    "inv:show", "inv:hide",
+  ].forEach((ev) => {
+    window.cef.on(ev, (payload) => handleEvent(ev, payload));
+  });
+}
+
+// Inventory action buttons (sends "itemId amount" for instant Pawn sscanf)
+$("inv-use").addEventListener("click", () => {
+  if (!selectedInvItem) return;
+  const amount = Math.max(1, parseInt($("inv-amount").value, 10) || 1);
+  const itemId = selectedInvItem.id ?? selectedInvItem.slot;
+  emitRawToGame("inv:use", `${itemId} ${amount}`);
+});
+$("inv-give").addEventListener("click", () => {
+  if (!selectedInvItem) return;
+  const amount = Math.max(1, parseInt($("inv-amount").value, 10) || 1);
+  const itemId = selectedInvItem.id ?? selectedInvItem.slot;
+  emitRawToGame("inv:give", `${itemId} ${amount}`);
+});
+$("inv-drop").addEventListener("click", () => {
+  if (!selectedInvItem) return;
+  const amount = Math.max(1, parseInt($("inv-amount").value, 10) || 1);
+  const itemId = selectedInvItem.id ?? selectedInvItem.slot;
+  emitRawToGame("inv:drop", `${itemId} ${amount}`);
+});
+$("inv-placegun").addEventListener("click", () => {
+  emitRawToGame("inv:placegun", "1");
+});
+$("inv-close").addEventListener("click", () => {
+  handleEvent("inv:hide");
+  emitToGame("inv:close", {});
+});
+
+// Form submission
+$("auth-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const password = $("auth-pass").value;
+  if (!password || password.length < 4) {
+    $("auth-error").textContent = "Password must be at least 4 characters.";
+    return;
+  }
+  emitToGame("auth:submit", { mode: authMode, username: $("auth-user").value, password });
+});
+
+// Browser preview mode (never runs inside real game!)
+const isInGame =
+  typeof window.cef !== "undefined" ||
+  typeof window.SAMPBridge !== "undefined" ||
+  typeof window.overlayAPI !== "undefined";
+
+if (location.search.includes("preview=") || !isInGame) {
+  document.body.style.background = "linear-gradient(135deg, #2b3445 0%, #141922 60%, #0a0d12 100%)";
+
+  let sim = { playerid: 376, health: 92, armour: 0, eat: 75, drink: 68, mic: false, inVeh: true, belt: false, speed: 196, fuel: 82 };
+
+  const applySim = () => {
+    handleEvent("auth:hide");
+    handleEvent("hud:show");
+    handleEvent("hud:update", sim);
+    if (sim.inVeh) {
+      handleEvent("speedo:show");
+      handleEvent("speedo:update", { speed: sim.speed, fuel: sim.fuel, belt: sim.belt });
+    } else {
+      handleEvent("speedo:hide");
+    }
+  };
+
+  const bar = document.createElement("div");
+  bar.style.cssText = "position:fixed;top:14px;left:14px;z-index:9999;display:flex;gap:6px;flex-wrap:wrap;";
+  const makeBtn = (label, onClick) => {
+    const b = document.createElement("button");
+    b.textContent = label;
+    b.style.cssText = "padding:6px 12px;border-radius:8px;border:1px solid rgba(255,107,0,0.5);background:rgba(12,15,20,0.92);color:#F5F7FA;font-size:11px;font-weight:700;cursor:pointer;";
+    b.onclick = onClick;
+    bar.appendChild(b);
+  };
+
+  makeBtn("Toggle Armour", () => { sim.armour = sim.armour > 0 ? 0 : 85; applySim(); });
+  makeBtn("Toggle Mic", () => { sim.mic = !sim.mic; applySim(); });
+  makeBtn("Toggle Vehicle", () => { sim.inVeh = !sim.inVeh; applySim(); });
+  makeBtn("Toggle Seatbelt", () => { sim.inVeh = true; sim.belt = !sim.belt; applySim(); });
+  makeBtn("Login Screen", () => { handleEvent("hud:hide"); handleEvent("inv:hide"); handleEvent("auth:show", { mode: "login", username: "Petta_Mark" }); });
+  makeBtn("Inventory", () => {
+    handleEvent("inv:show", {
+      playerName: "Petta Mark",
+      weight: 39.835,
+      maxWeight: 250,
+      items: [
+        { name: "Money", icon: "", weight: "", amount: 93000 },
+        { name: "Silenced Pistol", icon: "", weight: "1.13kg", amount: 1 },
+        { name: "Pistol", icon: "", weight: "1.13kg", amount: 1 },
+        { name: "Cellphone", icon: "", weight: "150g", amount: 1 },
+        { name: "Walkie Talkie", icon: "", weight: "400g", amount: 1 },
+        { name: "Knife", icon: "", weight: "300g", amount: 1 },
+        { name: "Bat", icon: "", weight: "1.13kg", amount: 1 },
+        { name: "9mm", icon: "", weight: "7g", amount: 120 },
+        { name: "Repair Kit", icon: "", weight: "2.00kg", amount: 2 },
+        { name: "Bandage", icon: "", weight: "50g", amount: 5 },
+        { name: "Joint", icon: "", weight: "20g", amount: 4 },
+        { name: "Burger", icon: "", weight: "250g", amount: 3 },
+      ],
+      rightTitle: "Ground / Stash",
+      rightWeight: 0,
+      rightMaxWeight: 250,
+      rightItems: [],
+    });
+  });
+  makeBtn("HUD", applySim);
+  document.body.appendChild(bar);
+
+  applySim();
+}
