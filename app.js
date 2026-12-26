@@ -50,9 +50,12 @@ let dragState = null;
 let dragGhost = null;
 let dragMoved = false;
 
+const INV_SLOTS = 25; // Exact 5x5 grid matching reference screenshot
+const fmtMoney = (n) => "$" + Number(n || 0).toLocaleString("en-US");
+
 function rerenderInventories() {
-  renderInventoryGrid("inv-grid-left", invLeftItems, 20, true);
-  renderInventoryGrid("inv-grid-right", invRightItems, 20, false);
+  renderInventoryGrid("inv-grid-left", invLeftItems, INV_SLOTS, true);
+  renderInventoryGrid("inv-grid-right", invRightItems, INV_SLOTS, false);
 }
 
 function moveInventoryItem(fromSide, fromSlot, toSide, toSlot) {
@@ -205,6 +208,11 @@ function renderInventoryGrid(gridId, items, totalSlots = 20, showHotbar = false)
 
       slot.appendChild(meta);
       slot.appendChild(icon);
+      if (item.equipped) {
+        const eq = document.createElement("div");
+        eq.className = "slot-bar";
+        slot.appendChild(eq);
+      }
       slot.appendChild(name);
 
       slot.addEventListener("click", () => {
@@ -383,15 +391,24 @@ function handleEvent(event, data) {
       const wf = $("inv-weight-fill");
       wf.style.width = pct + "%";
       wf.style.background = pct >= 85 ? "#EF4444" : (pct >= 60 ? "#F59E0B" : "#22C55E");
-      $("inv-right-title").textContent = data.rightTitle || "Ground / Stash";
+      $("inv-right-title").textContent = data.rightTitle || "Drop";
       const rw = Number(data.rightWeight || 0);
-      const rmw = Number(data.rightMaxWeight || 250);
+      const rmw = Number(data.rightMaxWeight || 40);
       $("inv-right-weight").textContent = `${rw.toFixed(2)}/${rmw}kg`;
       $("inv-right-fill").style.width = clamp((rw / rmw) * 100) + "%";
       $("inv-placegun").classList.toggle("hidden", !data.holdingWeapon);
+
+      // Populate Top-Right Info Pills (only shown while Inventory is open)
+      if ($("inv-pill-id")) $("inv-pill-id").textContent = data.playerid ?? $("hud-id").textContent ?? 0;
+      if ($("inv-pill-time")) $("inv-pill-time").textContent = data.time || new Date().toTimeString().slice(0, 5);
+      if ($("inv-pill-job")) $("inv-pill-job").textContent = data.job || "Citizen";
+      if ($("inv-pill-cash")) $("inv-pill-cash").textContent = fmtMoney(data.cash);
+      if ($("inv-pill-bank")) $("inv-pill-bank").textContent = fmtMoney(data.bank);
+      if ($("inv-pill-dirty")) $("inv-pill-dirty").textContent = fmtMoney(data.dirtyCash);
+
       selectedInvItem = null;
-      invLeftItems = Array.from({ length: 20 }, (_, i) => (data.items && data.items[i]) ? data.items[i] : null);
-      invRightItems = Array.from({ length: 20 }, (_, i) => (data.rightItems && data.rightItems[i]) ? data.rightItems[i] : null);
+      invLeftItems = Array.from({ length: INV_SLOTS }, (_, i) => (data.items && data.items[i]) ? data.items[i] : null);
+      invRightItems = Array.from({ length: INV_SLOTS }, (_, i) => (data.rightItems && data.rightItems[i]) ? data.rightItems[i] : null);
       rerenderInventories();
       $("inv-screen").classList.remove("hidden");
       break;
@@ -514,11 +531,17 @@ if (location.search.includes("preview=") || !isInGame) {
   makeBtn("Inventory", () => {
     handleEvent("inv:show", {
       playerName: "Petta Mark",
-      weight: 39.835,
-      maxWeight: 250,
+      playerid: 0,
+      time: "06:15",
+      job: "Thamizan Police Department",
+      cash: 7820819,
+      bank: 0,
+      dirtyCash: 0,
+      weight: 40.51,
+      maxWeight: 120,
       items: [
         { name: "Money", icon: "", weight: "", amount: 93000 },
-        { name: "Silenced Pistol", icon: "", weight: "1.13kg", amount: 1 },
+        { name: "Silenced Pistol", icon: "", weight: "1.13kg", amount: 1, equipped: true },
         { name: "Pistol", icon: "", weight: "1.13kg", amount: 1 },
         { name: "Cellphone", icon: "", weight: "150g", amount: 1 },
         { name: "Walkie Talkie", icon: "", weight: "400g", amount: 1 },
@@ -530,9 +553,9 @@ if (location.search.includes("preview=") || !isInGame) {
         { name: "Joint", icon: "", weight: "20g", amount: 4 },
         { name: "Burger", icon: "", weight: "250g", amount: 3 },
       ],
-      rightTitle: "Ground / Stash",
+      rightTitle: "Drop",
       rightWeight: 0,
-      rightMaxWeight: 250,
+      rightMaxWeight: 120,
       rightItems: [],
     });
   });

@@ -36,6 +36,20 @@
 
   <!-- FIVEM-STYLE DUAL-GRID INVENTORY UI -->
   <div id="inv-screen" class="inv-overlay hidden">
+    <!-- Top-Right Info Pills (shown ONLY while Inventory is open, exact match to reference) -->
+    <div class="inv-info-pills">
+      <div class="pill-row">
+        <span class="info-pill dark"># <span id="inv-pill-id">0</span></span>
+        <span class="info-pill dark" id="inv-pill-time">00:00</span>
+      </div>
+      <div class="info-pill dark job" id="inv-pill-job">Citizen</div>
+      <div class="pill-row">
+        <span class="info-pill green" id="inv-pill-cash">$0</span>
+        <span class="info-pill blue" id="inv-pill-bank">$0</span>
+        <span class="info-pill red" id="inv-pill-dirty">$0</span>
+      </div>
+    </div>
+
     <div class="inv-layout">
       <!-- Left: Player Inventory -->
       <div class="inv-panel">
