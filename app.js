@@ -15,17 +15,32 @@ function preloadCoreIcons() {
   if (iconsPreloaded) return;
   iconsPreloaded = true;
   const list = [
-    "money.png", "card_bank.png", "card_id.png", "phone.png", "radio.png",
-    "WEAPON_PISTOL.png", "WEAPON_COMBATPISTOL.png", "WEAPON_PISTOL50.png",
-    "WEAPON_KNIFE.png", "WEAPON_BAT.png", "ammo-9.png", "burger.png",
-    "water.png", "bandage.png", "medikit.png", "weed.png", "cigarette.png",
-    "advancedkit.png", "armour.png", "parachute.png", "WEAPON_PETROLCAN.png",
+    "money.png", "black_money.png", "card_bank.png", "card_id.png", "phone.png", "radio.png",
+    "WEAPON_COMBATPISTOL.png", "WEAPON_PISTOL.png", "WEAPON_PISTOL50.png", "WEAPON_STUNGUN.png",
+    "WEAPON_ASSAULTSHOTGUN.png", "WEAPON_PUMPSHOTGUN.png", "WEAPON_MUSKET.png", "WEAPON_SMG.png",
+    "WEAPON_MACHINEPISTOL.png", "WEAPON_MICROSMG.png", "WEAPON_ASSAULTRIFLE.png", "WEAPON_CARBINERIFLE.png",
+    "WEAPON_SNIPERRIFLE.png", "WEAPON_RPG.png", "WEAPON_KNIFE.png", "WEAPON_MACHETE.png",
+    "WEAPON_BAT.png", "WEAPON_GOLFCLUB.png", "WEAPON_KNUCKLE.png", "WEAPON_NIGHTSTICK.png",
+    "WEAPON_HAMMER.png", "WEAPON_POOLCUE.png", "WEAPON_CROWBAR.png", "WEAPON_FLASHLIGHT.png",
+    "WEAPON_FIREEXTINGUISHER.png", "WEAPON_GRENADE.png", "WEAPON_BZGAS.png", "WEAPON_MOLOTOV.png",
+    "WEAPON_HANDCUFFS.png", "key.png", "ammo-9.png", "ammo-50.png", "ammo-shotgun.png",
+    "ammo-rifle2.png", "ammo-rifle.png", "at_clip_extended.png", "burger.png",
+    "pizza_ham_slice.png", "pizza_ham.png", "water.png", "sprunk.png", "WEAPON_BOTTLE.png",
+    "bandage.png", "medikit.png", "weed.png", "cigarettes_redwood.png", "cigarette.png",
+    "WEAPON_PETROLCAN.png", "advancedkit.png", "armour.png", "parachute.png", "trash.png",
+    "ziptie.png", "scrapmetal.png",
   ];
+  window._oxImgCache = [];
   list.forEach((file) => {
     const img = new Image();
     img.src = "images/" + file;
+    if (typeof img.decode === "function") img.decode().catch(() => {});
+    window._oxImgCache.push(img);
   });
 }
+
+// Start caching all 60 tiny PNGs (0.76 MB total) immediately on page load!
+setTimeout(preloadCoreIcons, 200);
 
 let authMode = "login";
 let selectedInvItem = null;
@@ -436,6 +451,15 @@ $("inv-placegun").addEventListener("click", () => {
 $("inv-close").addEventListener("click", () => {
   handleEvent("inv:hide");
   emitToGame("inv:close", {});
+});
+
+// Press ESC to close Inventory
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !$("inv-screen").classList.contains("hidden")) {
+    e.preventDefault();
+    handleEvent("inv:hide");
+    emitToGame("inv:close", {});
+  }
 });
 
 // Form submission

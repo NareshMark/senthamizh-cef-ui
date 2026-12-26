@@ -313,7 +313,7 @@
     const url = window.getItemIconURL(itemName);
     const svg = window.getItemIconSVG(itemName);
     if (url) {
-      return `<img src="${url}" alt="" draggable="false" onerror="this.style.display='none';if(this.nextSibling)this.nextSibling.style.display='block';" /><span style="display:none">${svg}</span>`;
+      return `<img src="${url}" alt="" width="56" height="56" loading="eager" draggable="false" onerror="this.style.display='none';if(this.nextSibling)this.nextSibling.style.display='block';" /><span style="display:none">${svg}</span>`;
     }
     return svg;
   };
