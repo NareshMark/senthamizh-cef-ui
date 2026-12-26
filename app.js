@@ -76,7 +76,7 @@ document.addEventListener("pointermove", (e) => {
     dragState.sourceEl.classList.add("dragging");
     dragGhost = document.createElement("div");
     dragGhost.className = "drag-ghost";
-    dragGhost.innerHTML = (window.getItemIconSVG ? window.getItemIconSVG(dragState.item.name) : "") +
+    dragGhost.innerHTML = (window.renderItemIcon ? window.renderItemIcon(dragState.item.name) : "") +
       `<span class="slot-name" style="margin-top:2px;">${dragState.item.name}</span>`;
     document.body.appendChild(dragGhost);
   }
@@ -144,7 +144,7 @@ function renderInventoryGrid(gridId, items, totalSlots = 20, showHotbar = false)
     slot.dataset.side = side;
     slot.dataset.slot = String(i);
 
-    if (showHotbar && i < 4) {
+    if (showHotbar && i < 5) {
       const badge = document.createElement("span");
       badge.className = "slot-hotbar";
       badge.textContent = String(i + 1);
@@ -165,7 +165,7 @@ function renderInventoryGrid(gridId, items, totalSlots = 20, showHotbar = false)
 
       const icon = document.createElement("div");
       icon.className = "slot-icon";
-      icon.innerHTML = window.getItemIconSVG ? window.getItemIconSVG(item.name) : "";
+      icon.innerHTML = window.renderItemIcon ? window.renderItemIcon(item.name) : "";
 
       const name = document.createElement("div");
       name.className = "slot-name";
@@ -345,8 +345,11 @@ function handleEvent(event, data) {
       $("inv-player-name").textContent = data.playerName || "Player Inventory";
       const w = Number(data.weight || 0);
       const mw = Number(data.maxWeight || 250);
+      const pct = clamp((w / mw) * 100);
       $("inv-weight").textContent = `${w.toFixed(2)}/${mw}kg`;
-      $("inv-weight-fill").style.width = clamp((w / mw) * 100) + "%";
+      const wf = $("inv-weight-fill");
+      wf.style.width = pct + "%";
+      wf.style.background = pct >= 85 ? "#EF4444" : (pct >= 60 ? "#F59E0B" : "#22C55E");
       $("inv-right-title").textContent = data.rightTitle || "Ground / Stash";
       const rw = Number(data.rightWeight || 0);
       const rmw = Number(data.rightMaxWeight || 250);
@@ -472,15 +475,18 @@ if (location.search.includes("preview=") || !isInGame) {
       weight: 39.835,
       maxWeight: 250,
       items: [
-        { name: "Biryani", icon: "🍛", weight: "9.00kg", amount: 9 },
-        { name: "Amma Tea", icon: "☕", weight: "7.00kg", amount: 7 },
-        { name: "Phone", icon: "📱", weight: "150g", amount: 1 },
-        { name: "Repair Kit", icon: "🧰", weight: "6.00kg", amount: 6 },
-        { name: "Car License", icon: "🪪", weight: "220g", amount: 1 },
-        { name: "Boom Box", icon: "📻", weight: "1.00kg", amount: 1 },
-        { name: "Weapon License", icon: "📄", weight: "220g", amount: 1 },
-        { name: "Parachute", icon: "🪂", weight: "8.00kg", amount: 1 },
-        { name: "Money", icon: "💵", weight: "", amount: 20538 },
+        { name: "Money", icon: "", weight: "", amount: 93000 },
+        { name: "Silenced Pistol", icon: "", weight: "1.13kg", amount: 1 },
+        { name: "Pistol", icon: "", weight: "1.13kg", amount: 1 },
+        { name: "Cellphone", icon: "", weight: "150g", amount: 1 },
+        { name: "Walkie Talkie", icon: "", weight: "400g", amount: 1 },
+        { name: "Knife", icon: "", weight: "300g", amount: 1 },
+        { name: "Bat", icon: "", weight: "1.13kg", amount: 1 },
+        { name: "9mm", icon: "", weight: "7g", amount: 120 },
+        { name: "Repair Kit", icon: "", weight: "2.00kg", amount: 2 },
+        { name: "Bandage", icon: "", weight: "50g", amount: 5 },
+        { name: "Joint", icon: "", weight: "20g", amount: 4 },
+        { name: "Burger", icon: "", weight: "250g", amount: 3 },
       ],
       rightTitle: "Ground / Stash",
       rightWeight: 0,

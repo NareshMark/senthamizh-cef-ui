@@ -210,6 +210,114 @@
     `),
   };
 
+  const OX_BASE = "https://raw.githubusercontent.com/overextended/ox_inventory/main/web/images/";
+
+  window.getItemIconURL = function (itemName) {
+    const n = String(itemName || "").toLowerCase();
+    const map = [
+      ["dirty cash", "black_money.png"],
+      ["cash", "money.png"],
+      ["money", "money.png"],
+      ["debit card", "card_bank.png"],
+      ["key card", "card_bank.png"],
+      ["id card", "card_id.png"],
+      ["driver license", "card_id.png"],
+      ["car license", "card_id.png"],
+      ["weapon license", "card_id.png"],
+      ["identification", "card_id.png"],
+      ["cellphone", "phone.png"],
+      ["phone", "phone.png"],
+      ["walkie", "radio.png"],
+      ["radio", "radio.png"],
+      ["silenced pistol", "WEAPON_COMBATPISTOL.png"],
+      ["colt", "WEAPON_PISTOL.png"],
+      ["pistol", "WEAPON_PISTOL.png"],
+      ["deagle", "WEAPON_PISTOL50.png"],
+      ["taser", "WEAPON_STUNGUN.png"],
+      ["spas", "WEAPON_ASSAULTSHOTGUN.png"],
+      ["shotgun", "WEAPON_PUMPSHOTGUN.png"],
+      ["cuntgun", "WEAPON_MUSKET.png"],
+      ["mp5", "WEAPON_SMG.png"],
+      ["tec9", "WEAPON_MACHINEPISTOL.png"],
+      ["uzi", "WEAPON_MICROSMG.png"],
+      ["ak-47", "WEAPON_ASSAULTRIFLE.png"],
+      ["ak47", "WEAPON_ASSAULTRIFLE.png"],
+      ["m4", "WEAPON_CARBINERIFLE.png"],
+      ["sniper", "WEAPON_SNIPERRIFLE.png"],
+      ["rocket", "WEAPON_RPG.png"],
+      ["rpg", "WEAPON_RPG.png"],
+      ["knife", "WEAPON_KNIFE.png"],
+      ["katana", "WEAPON_MACHETE.png"],
+      ["bat", "WEAPON_BAT.png"],
+      ["golf club", "WEAPON_GOLFCLUB.png"],
+      ["brass", "WEAPON_KNUCKLE.png"],
+      ["nitestick", "WEAPON_NIGHTSTICK.png"],
+      ["nightstick", "WEAPON_NIGHTSTICK.png"],
+      ["hammer", "WEAPON_HAMMER.png"],
+      ["pool cue", "WEAPON_POOLCUE.png"],
+      ["crowbar", "WEAPON_CROWBAR.png"],
+      ["flashlight", "WEAPON_FLASHLIGHT.png"],
+      ["extinguisher", "WEAPON_FIREEXTINGUISHER.png"],
+      ["grenade", "WEAPON_GRENADE.png"],
+      ["teargas", "WEAPON_BZGAS.png"],
+      ["molotov", "WEAPON_MOLOTOV.png"],
+      ["cuff key", "key.png"],
+      ["cuff", "WEAPON_HANDCUFFS.png"],
+      ["prop key", "key.png"],
+      ["9mm", "ammo-9.png"],
+      [".50", "ammo-50.png"],
+      ["12-gauge", "ammo-shotgun.png"],
+      ["7.62", "ammo-rifle2.png"],
+      ["5.56", "ammo-rifle.png"],
+      ["cartridge", "at_clip_extended.png"],
+      ["clip", "at_clip_extended.png"],
+      ["burger", "burger.png"],
+      ["pizza slice", "pizza_ham_slice.png"],
+      ["pizza", "pizza_ham.png"],
+      ["water", "water.png"],
+      ["sprunk", "sprunk.png"],
+      ["beer", "WEAPON_BOTTLE.png"],
+      ["vodka", "WEAPON_BOTTLE.png"],
+      ["wine", "WEAPON_BOTTLE.png"],
+      ["alcohol", "WEAPON_BOTTLE.png"],
+      ["bandage", "bandage.png"],
+      ["first kit", "medikit.png"],
+      ["medic", "medikit.png"],
+      ["painkiller", "medikit.png"],
+      ["joint", "weed.png"],
+      ["weed", "weed.png"],
+      ["marijuana", "weed.png"],
+      ["marlboro", "cigarettes_redwood.png"],
+      ["camel", "cigarettes_redwood.png"],
+      ["cigarette", "cigarette.png"],
+      ["jerry can", "WEAPON_PETROLCAN.png"],
+      ["repair", "advancedkit.png"],
+      ["vest", "armour.png"],
+      ["parachute", "parachute.png"],
+      ["trash", "trash.png"],
+      ["rope", "ziptie.png"],
+      ["scrap", "scrapmetal.png"],
+      ["metal", "scrapmetal.png"],
+      ["iron", "scrapmetal.png"],
+      ["steel", "scrapmetal.png"],
+      ["aluminum", "scrapmetal.png"],
+      ["copper", "scrapmetal.png"],
+    ];
+    for (const [key, file] of map) {
+      if (n.includes(key)) return OX_BASE + file;
+    }
+    return null;
+  };
+
+  window.renderItemIcon = function (itemName) {
+    const url = window.getItemIconURL(itemName);
+    const svg = window.getItemIconSVG(itemName);
+    if (url) {
+      return `<img src="${url}" alt="" draggable="false" onerror="this.style.display='none';if(this.nextSibling)this.nextSibling.style.display='block';" /><span style="display:none">${svg}</span>`;
+    }
+    return svg;
+  };
+
   window.getItemIconSVG = function (itemName) {
     const n = String(itemName || "").toLowerCase();
     if (n.includes("dirty cash")) return ICONS.dirty_cash;
