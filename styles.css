@@ -116,6 +116,168 @@ html, body {
   object-fit: cover;
 }
 
+/* ---------- FIVEM TX-CHARCREATOR STYLE CLOTHING PANEL (0% lag) ---------- */
+.char-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 55;
+}
+
+.char-panel {
+  position: fixed;
+  top: 24px;
+  left: 24px;
+  bottom: 24px;
+  width: 300px;
+  background: rgba(11, 14, 20, 0.88);
+  border: 1px solid rgba(255, 107, 0, 0.4);
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  pointer-events: auto;
+  contain: layout style paint;
+}
+
+.char-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.char-logo { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; }
+.char-title { font-size: 13px; font-weight: 800; letter-spacing: 0.8px; color: #FFFFFF; }
+.char-sub { font-size: 10px; color: var(--muted); }
+
+.char-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+.char-tab {
+  padding: 7px 4px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: #CBD5E1;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.char-tab:hover { border-color: rgba(255, 255, 255, 0.3); color: #FFFFFF; }
+.char-tab.active {
+  background: rgba(255, 107, 0, 0.24);
+  border-color: #FF6B00;
+  color: #FF8F00;
+}
+
+.char-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.char-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #F3F4F6;
+}
+.char-price {
+  color: #22C55E;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.char-stepper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.char-step-btn {
+  width: 34px;
+  height: 36px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(20, 24, 32, 0.9);
+  color: #FFFFFF;
+  font-size: 12px;
+  cursor: pointer;
+}
+.char-step-btn:hover { border-color: #FF6B00; color: #FF8F00; }
+
+.char-item-info {
+  flex: 1;
+  background: rgba(18, 22, 30, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 5px;
+  padding: 5px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+#char-item-name { font-size: 12px; font-weight: 700; color: #FFFFFF; }
+#char-item-idx { font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.char-slider {
+  width: 100%;
+  accent-color: #FF6B00;
+  cursor: pointer;
+}
+
+.char-cam-label {
+  margin-top: 8px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: var(--muted);
+}
+.char-cam-row {
+  display: flex;
+  gap: 6px;
+}
+.char-cam-btn {
+  flex: 1;
+  padding: 7px 4px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: #E2E8F0;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.char-cam-btn.active { border-color: #22C55E; color: #22C55E; background: rgba(34, 197, 94, 0.14); }
+.char-cam-btn:hover { border-color: rgba(255, 255, 255, 0.35); }
+
+.char-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.char-btn {
+  width: 100%;
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(20, 24, 32, 0.9);
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  cursor: pointer;
+}
+.char-btn.primary { background: #FF6B00; border-color: #FF6B00; color: #FFFFFF; }
+.char-btn.primary:hover { background: #EA580C; }
+.char-btn.danger:hover { background: rgba(239, 68, 68, 0.25); border-color: #EF4444; }
+
 /* ---------- FIVEM BOTTOM-CENTER CIRCULAR RING HUD ---------- */
 .hud-dock {
   position: fixed;

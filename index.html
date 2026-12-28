@@ -84,6 +84,68 @@
     <div id="inv-tooltip" class="inv-tooltip hidden"></div>
   </div>
 
+  <!-- FIVEM TX-CHARCREATOR STYLE CLOTHING & CHARACTER CREATOR -->
+  <div id="char-screen" class="char-overlay hidden">
+    <div class="char-panel">
+      <div class="char-header">
+        <img src="logo.png" alt="Logo" class="char-logo" />
+        <div>
+          <div class="char-title">CHARACTER CREATOR</div>
+          <div class="char-sub">Senthamizh RE-RISE &bull; Wardrobe</div>
+        </div>
+      </div>
+
+      <!-- Category Icon Tabs -->
+      <div class="char-tabs">
+        <button class="char-tab active" data-cat="0">Skins</button>
+        <button class="char-tab" data-cat="1">Masks</button>
+        <button class="char-tab" data-cat="2">Glasses</button>
+        <button class="char-tab" data-cat="3">Caps</button>
+        <button class="char-tab" data-cat="4">Back</button>
+        <button class="char-tab" data-cat="5">Other</button>
+        <button class="char-tab" data-cat="6">Outfits</button>
+      </div>
+
+      <!-- Selector -->
+      <div class="char-body">
+        <div class="char-label-row">
+          <span id="char-cat-name">Skins</span>
+          <span id="char-price" class="char-price">$500</span>
+        </div>
+
+        <div class="char-stepper">
+          <button id="char-prev" class="char-step-btn">&#9664;</button>
+          <div class="char-item-info">
+            <span id="char-item-name">Default</span>
+            <span id="char-item-idx">1 / 48</span>
+          </div>
+          <button id="char-next" class="char-step-btn">&#9654;</button>
+        </div>
+
+        <input id="char-slider" class="char-slider" type="range" min="0" max="47" value="0" />
+
+        <!-- Camera Zoom & Rotation -->
+        <div class="char-cam-label">CAMERA</div>
+        <div class="char-cam-row">
+          <button class="char-cam-btn" data-cam="head">Head</button>
+          <button class="char-cam-btn" data-cam="body">Body</button>
+          <button class="char-cam-btn active" data-cam="full">Full</button>
+        </div>
+        <div class="char-cam-row">
+          <button id="char-rot-l" class="char-cam-btn">&#8634; Rotate Left</button>
+          <button id="char-rot-r" class="char-cam-btn">Rotate Right &#8635;</button>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="char-footer">
+        <button id="char-buy" class="char-btn primary">EQUIP / BUY</button>
+        <button id="char-save" class="char-btn">SAVE OUTFIT</button>
+        <button id="char-close" class="char-btn danger">CLOSE</button>
+      </div>
+    </div>
+  </div>
+
   <!-- FIVEM-STYLE BOTTOM-CENTER CIRCULAR RING HUD -->
   <div id="hud" class="hud-dock hidden">
     <!-- Seatbelt (Vehicle only: Red = OFF, Green = ON — crisp icon matching reference) -->

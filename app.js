@@ -442,8 +442,95 @@ function handleEvent(event, data) {
       $("inv-tooltip").classList.add("hidden");
       selectedInvItem = null;
       break;
+
+    case "char:show": {
+      charState.cat = Number(data.cat ?? 0);
+      charState.idx = Number(data.idx ?? 0);
+      charState.count = Number(data.count ?? 48);
+      charState.price = Number(data.price ?? 500);
+      charState.itemName = data.itemName || `Item ${charState.idx + 1}`;
+      updateCharUI();
+      $("char-screen").classList.remove("hidden");
+      break;
+    }
+
+    case "char:hide":
+      $("char-screen").classList.add("hidden");
+      break;
   }
 }
+
+const CHAR_CATS = ["Skins", "Masks", "Glasses", "Caps", "Back", "Other", "Outfits"];
+const CHAR_PRICES = [500, 250, 150, 200, 400, 300, 0];
+let charState = { cat: 0, idx: 0, count: 48, price: 500, itemName: "Skin 1" };
+
+function updateCharUI() {
+  const catName = CHAR_CATS[charState.cat] || "Skins";
+  $("char-cat-name").textContent = catName;
+  $("char-price").textContent = charState.price > 0 ? fmtMoney(charState.price) : "FREE";
+  $("char-item-name").textContent = charState.itemName || `${catName} ${charState.idx + 1}`;
+  $("char-item-idx").textContent = `${charState.idx + 1} / ${charState.count}`;
+  const slider = $("char-slider");
+  slider.max = String(Math.max(0, charState.count - 1));
+  slider.value = String(charState.idx);
+  document.querySelectorAll(".char-tab").forEach((t) => {
+    t.classList.toggle("active", Number(t.dataset.cat) === charState.cat);
+  });
+}
+
+function sendCharSelect() {
+  emitRawToGame("char:select", `${charState.cat} ${charState.idx}`);
+}
+
+document.querySelectorAll(".char-tab").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    charState.cat = Number(btn.dataset.cat);
+    charState.idx = 0;
+    charState.count = charState.cat === 6 ? 5 : 48;
+    charState.price = CHAR_PRICES[charState.cat] ?? 0;
+    charState.itemName = `${CHAR_CATS[charState.cat]} 1`;
+    updateCharUI();
+    emitRawToGame("char:cat", String(charState.cat));
+  });
+});
+
+$("char-prev").addEventListener("click", () => {
+  charState.idx = (charState.idx - 1 + charState.count) % charState.count;
+  charState.itemName = `${CHAR_CATS[charState.cat]} ${charState.idx + 1}`;
+  updateCharUI();
+  sendCharSelect();
+});
+
+$("char-next").addEventListener("click", () => {
+  charState.idx = (charState.idx + 1) % charState.count;
+  charState.itemName = `${CHAR_CATS[charState.cat]} ${charState.idx + 1}`;
+  updateCharUI();
+  sendCharSelect();
+});
+
+$("char-slider").addEventListener("input", (e) => {
+  charState.idx = Number(e.target.value) || 0;
+  charState.itemName = `${CHAR_CATS[charState.cat]} ${charState.idx + 1}`;
+  updateCharUI();
+  sendCharSelect();
+});
+
+document.querySelectorAll(".char-cam-btn[data-cam]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".char-cam-btn[data-cam]").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    emitRawToGame("char:cam", btn.dataset.cam);
+  });
+});
+
+$("char-rot-l").addEventListener("click", () => emitRawToGame("char:rot", "-25"));
+$("char-rot-r").addEventListener("click", () => emitRawToGame("char:rot", "25"));
+$("char-buy").addEventListener("click", () => emitRawToGame("char:buy", `${charState.cat} ${charState.idx}`));
+$("char-save").addEventListener("click", () => emitRawToGame("char:save", "1"));
+$("char-close").addEventListener("click", () => {
+  handleEvent("char:hide");
+  emitRawToGame("char:close", "1");
+});
 
 // Android hook
 window.onSAMP = handleEvent;
@@ -461,6 +548,7 @@ if (typeof window.cef !== "undefined" && typeof window.cef.on === "function") {
     "mic:state",
     "speedo:show", "speedo:hide", "speedo:update",
     "inv:show", "inv:hide",
+    "char:show", "char:hide",
   ].forEach((ev) => {
     window.cef.on(ev, (payload) => handleEvent(ev, payload));
   });
@@ -493,12 +581,17 @@ $("inv-close").addEventListener("click", () => {
   emitToGame("inv:close", {});
 });
 
-// Press ESC to close Inventory
+// Press ESC to close Inventory or Character Creator
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && !$("inv-screen").classList.contains("hidden")) {
+  if (e.key !== "Escape") return;
+  if (!$("inv-screen").classList.contains("hidden")) {
     e.preventDefault();
     handleEvent("inv:hide");
     emitToGame("inv:close", {});
+  } else if (!$("char-screen").classList.contains("hidden")) {
+    e.preventDefault();
+    handleEvent("char:hide");
+    emitRawToGame("char:close", "1");
   }
 });
 
@@ -581,6 +674,10 @@ if (location.search.includes("preview=") || !isInGame) {
       rightMaxWeight: 120,
       rightItems: [],
     });
+  });
+  makeBtn("Character Creator", () => {
+    handleEvent("inv:hide");
+    handleEvent("char:show", { cat: 0, idx: 0, count: 48, price: 500, itemName: "Skins 1" });
   });
   makeBtn("HUD", applySim);
   document.body.appendChild(bar);
