@@ -253,6 +253,22 @@ html, body {
   padding-top: 28px;
   background: rgba(8, 10, 14, 0.80);
   z-index: 50;
+  opacity: 1;
+  transition: opacity 0.14s ease-out;
+  contain: strict;
+}
+
+.inv-layout {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  will-change: transform, opacity;
+  animation: invPopIn 0.16s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes invPopIn {
+  from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.985); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 
 .inv-info-pills {
@@ -342,6 +358,7 @@ html, body {
   max-height: 460px;
   overflow-y: auto;
   padding-right: 2px;
+  contain: layout style;
 }
 .inv-grid::-webkit-scrollbar { width: 4px; }
 .inv-grid::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.22); border-radius: 2px; }
@@ -358,6 +375,8 @@ html, body {
   padding: 0;
   overflow: hidden;
   cursor: pointer;
+  contain: layout style paint;
+  transition: background-color 0.09s ease, border-color 0.09s ease;
 }
 .inv-slot:hover {
   background: rgba(28, 32, 42, 0.78);
@@ -444,6 +463,8 @@ html, body {
 
 .drag-ghost {
   position: fixed;
+  top: 0;
+  left: 0;
   pointer-events: none;
   z-index: 9999;
   width: 82px;
@@ -455,7 +476,8 @@ html, body {
   background: rgba(16, 18, 24, 0.92);
   border: 1px solid rgba(255, 255, 255, 0.45);
   border-radius: 4px;
-  transform: translate(-50%, -50%);
+  will-change: transform;
+  transform: translate3d(-9999px, -9999px, 0);
 }
 
 .inv-actions {
@@ -488,6 +510,8 @@ html, body {
 
 .inv-tooltip {
   position: fixed;
+  top: 0;
+  left: 0;
   pointer-events: none;
   background: rgba(12, 12, 14, 0.94);
   border: 1px solid rgba(255, 255, 255, 0.18);
@@ -497,4 +521,5 @@ html, body {
   font-size: 11px;
   font-weight: 600;
   z-index: 60;
+  will-change: transform;
 }

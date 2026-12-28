@@ -83,6 +83,11 @@ function moveInventoryItem(fromSide, fromSlot, toSide, toSlot) {
 }
 
 function cleanupDrag() {
+  if (dragRafId) {
+    cancelAnimationFrame(dragRafId);
+    dragRafId = null;
+  }
+  dragLastHover = null;
   if (dragGhost) {
     dragGhost.remove();
     dragGhost = null;
@@ -100,9 +105,31 @@ function getDropTarget(x, y) {
   return el.closest(".inv-slot, #inv-use, #inv-give, #inv-drop");
 }
 
-// Custom pointer drag-and-drop (works 100% inside samp-cef OSR, Android WebView & browsers)
+let dragRafId = null;
+let dragLastX = 0;
+let dragLastY = 0;
+let dragLastHover = null;
+
+function flushDragFrame() {
+  dragRafId = null;
+  if (!dragState || !dragMoved || !dragGhost) return;
+  // Pure GPU transform — zero layout reflow!
+  dragGhost.style.transform = `translate3d(${dragLastX - 41}px, ${dragLastY - 41}px, 0)`;
+
+  const target = getDropTarget(dragLastX, dragLastY);
+  const validTarget = target && target !== dragState.sourceEl ? target : null;
+  if (validTarget !== dragLastHover) {
+    if (dragLastHover) dragLastHover.classList.remove("drag-over");
+    if (validTarget) validTarget.classList.add("drag-over");
+    dragLastHover = validTarget;
+  }
+}
+
+// Custom pointer drag-and-drop (60 FPS GPU translate3d + rAF, works in samp-cef OSR)
 document.addEventListener("pointermove", (e) => {
   if (!dragState) return;
+  dragLastX = e.clientX;
+  dragLastY = e.clientY;
   const dx = Math.abs(e.clientX - dragState.startX);
   const dy = Math.abs(e.clientY - dragState.startY);
   if (!dragMoved && (dx > 5 || dy > 5)) {
@@ -113,18 +140,12 @@ document.addEventListener("pointermove", (e) => {
     dragGhost.className = "drag-ghost";
     dragGhost.innerHTML = (window.renderItemIcon ? window.renderItemIcon(dragState.item.name) : "") +
       `<span class="slot-name" style="margin-top:2px;">${dragState.item.name}</span>`;
+    dragGhost.style.transform = `translate3d(${dragLastX - 41}px, ${dragLastY - 41}px, 0)`;
     document.body.appendChild(dragGhost);
   }
-  if (!dragMoved || !dragGhost) return;
-  dragGhost.style.left = e.clientX + "px";
-  dragGhost.style.top = e.clientY + "px";
-
-  document.querySelectorAll(".drag-over").forEach((el) => el.classList.remove("drag-over"));
-  const target = getDropTarget(e.clientX, e.clientY);
-  if (target && target !== dragState.sourceEl) {
-    target.classList.add("drag-over");
-  }
-});
+  if (!dragMoved) return;
+  if (!dragRafId) dragRafId = requestAnimationFrame(flushDragFrame);
+}, { passive: true });
 
 document.addEventListener("pointerup", (e) => {
   if (!dragState) return;
@@ -232,11 +253,13 @@ function renderInventoryGrid(gridId, items, totalSlots = 20, showHotbar = false)
       slot.addEventListener("mousemove", (e) => {
         if (dragState) return;
         const tip = $("inv-tooltip");
-        tip.textContent = `${item.name} (${item.amount || 1}x)`;
-        tip.style.left = (e.clientX + 12) + "px";
-        tip.style.top = (e.clientY + 12) + "px";
+        if (tip.dataset.item !== item.name) {
+          tip.dataset.item = item.name;
+          tip.textContent = `${item.name} (${item.amount || 1}x)`;
+        }
+        tip.style.transform = `translate3d(${e.clientX + 12}px, ${e.clientY + 12}px, 0)`;
         tip.classList.remove("hidden");
-      });
+      }, { passive: true });
       slot.addEventListener("mouseleave", () => {
         $("inv-tooltip").classList.add("hidden");
       });
