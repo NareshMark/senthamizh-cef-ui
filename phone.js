@@ -485,32 +485,190 @@
     });
   }
 
-  // ---------- INSTAGRAM ----------
-  function renderInsta() {
+  // ---------- INSTAGRAM (ACCOUNT, SEARCH, FOLLOW, STORIES, POSTS, COMMENTS) ----------
+  let igAccount = loadJSON("srr_ig_account", null); // { name, user, bio }
+  let igUsers = loadJSON("srr_ig_users", [
+    { name: "Senthamizh RP", user: "senthamizh_rp", bio: "Official Server Account", followers: 420, following: false },
+    { name: "Chennai Police", user: "lspd_chennai", bio: "Serve & Protect", followers: 195, following: false },
+    { name: "Arjun Bhai", user: "arjun_rx", bio: "Street Racer | Chennai", followers: 88, following: false },
+    { name: "Karthik DJ", user: "dj_karthik", bio: "Marina Night Beats", followers: 132, following: false },
+  ]);
+  let igStories = loadJSON("srr_ig_stories", [
+    { user: "senthamizh_rp", text: "New iOS 27 live on Senthamizh RE-RISE!", bg: "linear-gradient(160deg,#833AB4,#FD1D1D,#FCAF45)" },
+    { user: "lspd_chennai", text: "Night patrol active near Central Bank.", bg: "linear-gradient(160deg,#0284c7,#1e1b4b)" },
+  ]);
+  let igPane = "home";
+  const IG_BGS = [
+    "linear-gradient(135deg,#f58529,#dd2a7b)",
+    "linear-gradient(135deg,#0284c7,#0f172a)",
+    "linear-gradient(135deg,#7c3aed,#ec4899)",
+    "linear-gradient(135deg,#10b981,#064e3b)",
+  ];
+
+  function igSetPane(name) {
+    igPane = name;
+    const loggedIn = Boolean(igAccount && igAccount.user);
+    $("ig-bottom-nav")?.classList.toggle("hidden", !loggedIn);
+    if ($("ig-hdr-user")) $("ig-hdr-user").textContent = loggedIn ? "@" + igAccount.user : "";
+
+    ["auth", "home", "search", "create", "profile"].forEach((p) => {
+      $(`ig-${p}-pane`)?.classList.toggle("active", loggedIn ? p === name : p === "auth");
+    });
+    document.querySelectorAll("[data-ig-nav]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.igNav === name);
+    });
+    if (!loggedIn) {
+      if ($("ig-reg-name") && !$("ig-reg-name").value) $("ig-reg-name").value = phoneState.playerName || "";
+      return;
+    }
+    if (name === "home") { renderIgStories(); renderIgFeed(); }
+    if (name === "search") renderIgSearch();
+    if (name === "profile") renderIgProfile();
+  }
+
+  function renderIgStories() {
+    const row = $("ig-stories-row");
+    if (!row) return;
+    row.innerHTML = "";
+    // Your story + button
+    const addBtn = document.createElement("button");
+    addBtn.className = "ig-story-item";
+    addBtn.innerHTML = `<div class="ig-story-ring add"><div class="ig-story-in">+</div></div><span class="ig-story-name">Your story</span>`;
+    addBtn.addEventListener("click", () => {
+      igSetPane("create");
+      $("ig-cr-tab-story")?.click();
+    });
+    row.appendChild(addBtn);
+
+    igStories.forEach((s) => {
+      const btn = document.createElement("button");
+      btn.className = "ig-story-item";
+      btn.innerHTML = `<div class="ig-story-ring"><div class="ig-story-in">${esc((s.user || "U")[0].toUpperCase())}</div></div><span class="ig-story-name">${esc(s.user)}</span>`;
+      btn.addEventListener("click", () => {
+        const vw = $("ig-story-viewer");
+        if (!vw) return;
+        vw.style.background = s.bg || "linear-gradient(160deg,#833AB4,#FD1D1D,#FCAF45)";
+        if ($("ig-sv-user")) $("ig-sv-user").textContent = "@" + s.user;
+        if ($("ig-sv-text")) $("ig-sv-text").textContent = s.text;
+        vw.classList.remove("hidden");
+      });
+      row.appendChild(btn);
+    });
+  }
+
+  function renderIgFeed() {
     const feed = $("ig-feed");
     if (!feed) return;
     feed.innerHTML = "";
     igPosts.forEach((p, idx) => {
+      const cmts = Array.isArray(p.comments) ? p.comments : [];
       const card = document.createElement("div");
       card.className = "soc-card";
+      card.style.background = "#121212";
+      const media = p.img
+        ? `<img src="${esc(p.img)}" alt="" style="width:100%;height:110px;object-fit:cover;border-radius:10px;margin-bottom:6px;" />`
+        : `<div class="ig-photo" style="background:${p.bg || IG_BGS[idx % IG_BGS.length]};">${esc(p.loc || "Senthamizh")}</div>`;
       card.innerHTML = `
         <div class="soc-head">
           <div class="soc-avatar" style="background:linear-gradient(135deg,#f58529,#dd2a7b);">${esc((p.user || "U")[0].toUpperCase())}</div>
-          <div><div class="soc-user">${esc(p.user)}</div><div class="soc-sub">${esc(p.loc || "Chennai")}</div></div>
+          <div style="flex:1;min-width:0;"><div class="soc-user">${esc(p.user)}</div><div class="soc-sub">${esc(p.loc || "Chennai")}</div></div>
         </div>
-        <div class="ig-photo" style="background:${p.bg || "linear-gradient(135deg,#ec4899,#6366f1)"};">${esc(p.loc || "Senthamizh")}</div>
+        ${media}
+        <div class="soc-actions" style="margin-bottom:5px;">
+          <button class="soc-act ${p.liked ? "liked" : ""}" data-a="like">${p.liked ? "&#9829;" : "&#9825;"} ${p.likes}</button>
+          <span style="font-size:9px;color:#A1A1AA;">${cmts.length} comments</span>
+        </div>
         <div class="soc-text"><b>${esc(p.user)}</b> ${esc(p.cap)}</div>
-        <div class="soc-actions">
-          <button class="soc-act ${p.liked ? "liked" : ""}">${p.liked ? "&#9829;" : "&#9825;"} ${p.likes}</button>
+        <div class="ig-cmts">${cmts.slice(-2).map((c) => `<div class="ig-cmt-row"><b>${esc(c.u)}</b> ${esc(c.t)}</div>`).join("")}</div>
+        <div class="ig-cmt-form">
+          <input class="ig-cmt-inp" type="text" placeholder="Add a comment..." />
+          <button class="soc-act" data-a="cmt">Post</button>
         </div>`;
-      card.querySelector(".soc-act").addEventListener("click", () => {
+      card.querySelector("[data-a='like']").addEventListener("click", () => {
         igPosts[idx].liked = !igPosts[idx].liked;
         igPosts[idx].likes += igPosts[idx].liked ? 1 : -1;
         saveJSON("srr_ig_posts", igPosts);
-        renderInsta();
+        emit("ig:like", JSON.stringify({ idx, liked: igPosts[idx].liked }));
+        renderIgFeed();
+      });
+      card.querySelector("[data-a='cmt']").addEventListener("click", () => {
+        const inp = card.querySelector(".ig-cmt-inp");
+        const txt = (inp?.value || "").trim();
+        if (!txt || !igAccount) return;
+        if (!Array.isArray(igPosts[idx].comments)) igPosts[idx].comments = [];
+        igPosts[idx].comments.push({ u: igAccount.user, t: txt });
+        saveJSON("srr_ig_posts", igPosts);
+        emit("ig:comment", JSON.stringify({ idx, user: igAccount.user, text: txt }));
+        renderIgFeed();
       });
       feed.appendChild(card);
     });
+  }
+
+  function renderIgSearch() {
+    const list = $("ig-search-list");
+    if (!list) return;
+    const q = ($("ig-search-inp")?.value || "").trim().toLowerCase();
+    list.innerHTML = "";
+    const filtered = igUsers.filter((u) =>
+      (!igAccount || u.user !== igAccount.user) &&
+      (!q || u.user.toLowerCase().includes(q) || u.name.toLowerCase().includes(q))
+    );
+    if (!filtered.length) {
+      list.innerHTML = `<div class="yt-status">No users found for "${esc(q)}"</div>`;
+      return;
+    }
+    filtered.forEach((u) => {
+      const realIdx = igUsers.findIndex((x) => x.user === u.user);
+      const row = document.createElement("div");
+      row.className = "ig-user-row";
+      row.innerHTML = `
+        <div class="soc-avatar" style="background:linear-gradient(135deg,#f58529,#dd2a7b);width:32px;height:32px;">${esc(u.user[0].toUpperCase())}</div>
+        <div style="flex:1;min-width:0;">
+          <div class="soc-user">@${esc(u.user)}</div>
+          <div class="soc-sub">${esc(u.name)} · ${u.followers} followers</div>
+        </div>
+        <button class="ig-follow-btn ${u.following ? "on" : ""}">${u.following ? "Following" : "Follow"}</button>`;
+      row.querySelector(".ig-follow-btn").addEventListener("click", () => {
+        if (realIdx < 0) return;
+        igUsers[realIdx].following = !igUsers[realIdx].following;
+        igUsers[realIdx].followers += igUsers[realIdx].following ? 1 : -1;
+        saveJSON("srr_ig_users", igUsers);
+        emit("ig:follow", JSON.stringify({ target: u.user, follow: igUsers[realIdx].following }));
+        renderIgSearch();
+      });
+      list.appendChild(row);
+    });
+  }
+
+  function renderIgProfile() {
+    if (!igAccount) return;
+    const myPosts = igPosts.filter((p) => p.user === igAccount.user);
+    const followingCount = igUsers.filter((u) => u.following).length;
+    if ($("ig-prof-av")) $("ig-prof-av").textContent = igAccount.user[0].toUpperCase();
+    if ($("ig-prof-name")) $("ig-prof-name").textContent = `${igAccount.name} (@${igAccount.user})`;
+    if ($("ig-prof-bio")) $("ig-prof-bio").textContent = igAccount.bio || "Senthamizh RE-RISE Citizen";
+    if ($("ig-st-posts")) $("ig-st-posts").textContent = String(myPosts.length);
+    if ($("ig-st-followers")) $("ig-st-followers").textContent = String(igAccount.followers || 0);
+    if ($("ig-st-following")) $("ig-st-following").textContent = String(followingCount);
+    const grid = $("ig-prof-grid");
+    if (!grid) return;
+    grid.innerHTML = "";
+    if (!myPosts.length) {
+      grid.innerHTML = `<div class="yt-status" style="grid-column:span 3;">No posts yet. Tap + to share!</div>`;
+      return;
+    }
+    myPosts.forEach((p, i) => {
+      const tile = document.createElement("div");
+      tile.className = "ig-prof-tile";
+      tile.style.background = p.img ? `center/cover url('${p.img}')` : (p.bg || IG_BGS[i % IG_BGS.length]);
+      tile.textContent = p.img ? "" : (p.cap || "").slice(0, 22);
+      grid.appendChild(tile);
+    });
+  }
+
+  function renderInsta() {
+    igSetPane(igAccount && igAccount.user ? igPane : "auth");
   }
 
   // ---------- X (TWITTER) ----------
@@ -812,19 +970,69 @@
       }
     });
 
-    // Instagram
-    $("ig-add-toggle")?.addEventListener("click", () => $("ig-add-box")?.classList.toggle("hidden"));
+    // Instagram (Account Create, Search, Follow, Stories, Posts, Profile)
+    $("ig-reg-btn")?.addEventListener("click", () => {
+      const name = ($("ig-reg-name")?.value || "").trim();
+      const rawUser = ($("ig-reg-user")?.value || "").trim().toLowerCase().replace(/[^a-z0-9_.]/g, "");
+      const bio = ($("ig-reg-bio")?.value || "").trim();
+      if (!name || rawUser.length < 3) {
+        if ($("ig-reg-err")) $("ig-reg-err").textContent = "Enter name & username (min 3 chars).";
+        return;
+      }
+      if ($("ig-reg-err")) $("ig-reg-err").textContent = "";
+      igAccount = { name, user: rawUser, bio, followers: 0 };
+      saveJSON("srr_ig_account", igAccount);
+      emit("ig:register", JSON.stringify(igAccount));
+      igSetPane("home");
+    });
+    $("ig-logout-btn")?.addEventListener("click", () => {
+      igAccount = null;
+      saveJSON("srr_ig_account", null);
+      igSetPane("auth");
+    });
+    document.querySelectorAll("[data-ig-nav]").forEach((btn) => {
+      btn.addEventListener("click", () => igSetPane(btn.dataset.igNav));
+    });
+    $("ig-search-inp")?.addEventListener("input", renderIgSearch);
+    $("ig-cr-tab-post")?.addEventListener("click", () => {
+      $("ig-cr-tab-post").classList.add("active");
+      $("ig-cr-tab-story").classList.remove("active");
+      $("ig-cr-post-box").classList.remove("hidden");
+      $("ig-cr-story-box").classList.add("hidden");
+    });
+    $("ig-cr-tab-story")?.addEventListener("click", () => {
+      $("ig-cr-tab-story").classList.add("active");
+      $("ig-cr-tab-post").classList.remove("active");
+      $("ig-cr-story-box").classList.remove("hidden");
+      $("ig-cr-post-box").classList.add("hidden");
+    });
     $("ig-new-btn")?.addEventListener("click", () => {
+      if (!igAccount) return igSetPane("auth");
       const cap = ($("ig-new-caption")?.value || "").trim();
       const loc = ($("ig-new-loc")?.value || "Chennai").trim();
-      if (!cap) return;
-      igPosts.unshift({ user: phoneState.playerName.toLowerCase().replace(/\s+/g, "_"), loc, cap, likes: 1, liked: true, bg: "linear-gradient(135deg,#f43f5e,#8b5cf6)" });
+      const img = ($("ig-new-img")?.value || "").trim();
+      if (!cap && !img) return;
+      const post = { user: igAccount.user, loc, cap, img, likes: 0, liked: false, comments: [], bg: IG_BGS[igPosts.length % IG_BGS.length] };
+      igPosts.unshift(post);
       saveJSON("srr_ig_posts", igPosts);
+      emit("ig:post", JSON.stringify(post));
       $("ig-new-caption").value = "";
       $("ig-new-loc").value = "";
-      $("ig-add-box")?.classList.add("hidden");
-      renderInsta();
+      $("ig-new-img").value = "";
+      igSetPane("home");
     });
+    $("ig-story-btn")?.addEventListener("click", () => {
+      if (!igAccount) return igSetPane("auth");
+      const text = ($("ig-story-text")?.value || "").trim();
+      if (!text) return;
+      const st = { user: igAccount.user, text, bg: IG_BGS[igStories.length % IG_BGS.length] };
+      igStories.unshift(st);
+      saveJSON("srr_ig_stories", igStories);
+      emit("ig:story", JSON.stringify(st));
+      $("ig-story-text").value = "";
+      igSetPane("home");
+    });
+    $("ig-sv-close")?.addEventListener("click", () => $("ig-story-viewer")?.classList.add("hidden"));
 
     // X
     $("x-post-btn")?.addEventListener("click", () => {
