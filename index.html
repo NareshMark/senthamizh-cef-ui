@@ -420,49 +420,80 @@
               <div id="as-list" class="ios-scroll"></div>
             </div>
 
-            <!-- YOUTUBE (REAL WORKING EMBEDDED PLAYER + LIVE SEARCH) -->
+            <!-- YOUTUBE (REAL WORKING EMBEDDED PLAYER + HOME / SHORTS) -->
             <div id="ios-view-youtube" class="ios-view yt-dark">
               <div class="ios-app-head" style="margin-bottom:6px;padding-bottom:7px;">
                 <button class="ios-back">&lsaquo; Home</button>
                 <span class="ios-app-title" style="display:flex;align-items:center;gap:4px;">
                   <span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:13px;border-radius:3px;background:#FF0000;color:#fff;font-size:8px;">&#9654;</span>
-                  <span>YouTube</span>
+                  <span id="yt-header-title">YouTube</span>
                 </span>
                 <button id="yt-add-toggle" class="ios-mini-btn" title="Paste URL/ID">+</button>
               </div>
 
-              <div class="yt-search-row">
-                <input id="yt-search" class="ios-input" style="margin:0;flex:1;padding:7px 10px;" type="text" placeholder="Search YouTube or paste URL..." />
-                <button id="yt-search-btn" class="yt-go-btn">Go</button>
+              <!-- HOME PANE -->
+              <div id="yt-home-pane" class="yt-pane active">
+                <div class="yt-search-row">
+                  <input id="yt-search" class="ios-input" style="margin:0;flex:1;padding:7px 10px;" type="text" placeholder="Search YouTube or paste URL..." />
+                  <button id="yt-search-btn" class="yt-go-btn">Go</button>
+                </div>
+
+                <div id="yt-add-box" class="ios-card hidden" style="padding:8px;margin-bottom:6px;">
+                  <input id="yt-new-title" class="ios-input" type="text" placeholder="Video title (optional)" />
+                  <input id="yt-new-url" class="ios-input" type="text" placeholder="YouTube URL or 11-char ID" />
+                  <button id="yt-new-btn" class="ios-btn-full" style="background:#FF0000;">Play &amp; Save Video</button>
+                </div>
+
+                <div id="yt-player-box" class="ios-yt-player hidden">
+                  <div class="ios-yt-player-bar">
+                    <span id="yt-now-title" class="ios-ellipsis">Playing...</span>
+                    <div style="display:flex;gap:4px;flex-shrink:0;">
+                      <button id="yt-like-btn" class="ios-mini-btn" style="font-size:10px;">&#9825;</button>
+                      <button id="yt-ext-btn" class="ios-mini-btn" style="font-size:9px;" title="Open in browser">&#8599;</button>
+                      <button id="yt-close-player" class="ios-mini-btn" style="font-size:10px;">&#10005;</button>
+                    </div>
+                  </div>
+                  <iframe id="yt-iframe" class="ios-yt-frame" frameborder="0" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+                </div>
+
+                <div class="yt-chips">
+                  <button class="yt-chip active" data-yt-tab="home">Home</button>
+                  <button class="yt-chip" data-yt-tab="tamil">Tamil</button>
+                  <button class="yt-chip" data-yt-tab="gaming">GTA RP</button>
+                  <button class="yt-chip" data-yt-tab="saved">Saved</button>
+                </div>
+
+                <div id="yt-status" class="yt-status hidden"></div>
+                <div id="yt-list" class="ios-scroll"></div>
               </div>
 
-              <div id="yt-add-box" class="ios-card hidden" style="padding:8px;margin-bottom:6px;">
-                <input id="yt-new-title" class="ios-input" type="text" placeholder="Video title (optional)" />
-                <input id="yt-new-url" class="ios-input" type="text" placeholder="YouTube URL or 11-char ID" />
-                <button id="yt-new-btn" class="ios-btn-full" style="background:#FF0000;">Play &amp; Save Video</button>
-              </div>
-
-              <div id="yt-player-box" class="ios-yt-player hidden">
-                <div class="ios-yt-player-bar">
-                  <span id="yt-now-title" class="ios-ellipsis">Playing...</span>
-                  <div style="display:flex;gap:4px;flex-shrink:0;">
-                    <button id="yt-like-btn" class="ios-mini-btn" style="font-size:10px;">&#9825;</button>
-                    <button id="yt-ext-btn" class="ios-mini-btn" style="font-size:9px;" title="Open in browser">&#8599;</button>
-                    <button id="yt-close-player" class="ios-mini-btn" style="font-size:10px;">&#10005;</button>
+              <!-- SHORTS PANE -->
+              <div id="yt-shorts-pane" class="yt-pane">
+                <div class="yt-shorts-wrap">
+                  <iframe id="yt-shorts-iframe" class="yt-shorts-frame" frameborder="0" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+                  <div class="yt-shorts-actions">
+                    <button id="yt-short-prev" class="yt-short-btn" title="Previous">&#9650;</button>
+                    <button id="yt-short-like" class="yt-short-btn" title="Like">&#9825;</button>
+                    <button id="yt-short-next" class="yt-short-btn" title="Next">&#9660;</button>
+                  </div>
+                  <div class="yt-shorts-info">
+                    <div id="yt-short-title" class="yt-short-title">YouTube Shorts</div>
+                    <div id="yt-short-ch" class="yt-short-ch">@youtube</div>
                   </div>
                 </div>
-                <iframe id="yt-iframe" class="ios-yt-frame" frameborder="0" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
               </div>
 
-              <div class="yt-chips">
-                <button class="yt-chip active" data-yt-tab="home">Home</button>
-                <button class="yt-chip" data-yt-tab="tamil">Tamil</button>
-                <button class="yt-chip" data-yt-tab="gaming">GTA RP</button>
-                <button class="yt-chip" data-yt-tab="saved">Saved</button>
+              <!-- BOTTOM NAV: HOME & SHORTS -->
+              <div class="yt-bottom-nav">
+                <button id="yt-nav-home" class="yt-nav-btn active">
+                  <svg viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3l9-8z"/></svg>
+                  <span>Home</span>
+                </button>
+                <button id="yt-nav-shorts" class="yt-nav-btn">
+                  <svg viewBox="0 0 24 24"><path d="M17.77 10.32l-1.2-.5L18 9.06a3.74 3.74 0 0 0-3.5-6.62L6 6.94a3.74 3.74 0 0 0-.23 6.74l1.2.49L5.5 14.94a3.74 3.74 0 0 0 3.5 6.62l8.5-4.5a3.74 3.74 0 0 0 .27-6.74zM10 14.65v-5.3L15 12l-5 2.65z"/></svg>
+                  <span>Shorts</span>
+                </button>
               </div>
-
-              <div id="yt-status" class="yt-status hidden"></div>
-              <div id="yt-list" class="ios-scroll"></div>
             </div>
 
             <!-- INSTAGRAM -->

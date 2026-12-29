@@ -234,11 +234,66 @@
     { id: "kJQP7kiw5Fk", title: "Luis Fonsi - Despacito ft. Daddy Yankee", ch: "Luis Fonsi", dur: "4:42", views: "8.5B views" },
   ];
   const YT_BLOCKED_OLD = new Set(["bh0jED38fHw", "GKOof2FxZ00", "jfKfPfyJRdk"]);
+  const YT_SHORTS_DEFAULT = [
+    { id: "4NRXx6U8ABQ", title: "Blinding Lights — Short Clip", ch: "@TheWeeknd" },
+    { id: "OPf0YbXqDm0", title: "Uptown Funk — Vibes", ch: "@MarkRonson" },
+    { id: "kJQP7kiw5Fk", title: "Despacito — Throwback", ch: "@LuisFonsi" },
+  ];
   let ytSaved = loadJSON("srr_yt_saved", []).filter((v) => v && !YT_BLOCKED_OLD.has(v.id));
   let ytCustom = loadJSON("srr_yt_videos", []).filter((v) => v && !YT_BLOCKED_OLD.has(v.id));
   let ytCurrentVid = null;
   let ytTab = "home";
+  let ytMode = "home"; // "home" | "shorts"
+  let ytShortIdx = 0;
   let ytSearchResults = null;
+
+  function getShortsList() {
+    const extra = ytCustom.filter((v) => v && v.id);
+    const merged = [...extra, ...YT_SHORTS_DEFAULT];
+    return merged.filter((v, i, arr) => arr.findIndex((o) => o.id === v.id) === i);
+  }
+  function stopShorts() {
+    const sf = $("yt-shorts-iframe");
+    if (sf) sf.src = "";
+  }
+  function updateShortLikeBtn() {
+    const b = $("yt-short-like");
+    const list = getShortsList();
+    const cur = list[ytShortIdx % Math.max(1, list.length)];
+    if (!b || !cur) return;
+    const isLiked = ytSaved.some((v) => v.id === cur.id);
+    b.innerHTML = isLiked ? "&#9829;" : "&#9825;";
+    b.classList.toggle("liked", isLiked);
+  }
+  function loadShort(idx) {
+    const list = getShortsList();
+    if (!list.length) return;
+    ytShortIdx = ((idx % list.length) + list.length) % list.length;
+    const cur = list[ytShortIdx];
+    const sf = $("yt-shorts-iframe");
+    if (sf) {
+      sf.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+      sf.src = `https://www.youtube.com/embed/${encodeURIComponent(cur.id)}?autoplay=1&rel=0&playsinline=1&loop=1&playlist=${encodeURIComponent(cur.id)}`;
+    }
+    if ($("yt-short-title")) $("yt-short-title").textContent = cur.title || cur.id;
+    if ($("yt-short-ch")) $("yt-short-ch").textContent = cur.ch || "@youtube";
+    updateShortLikeBtn();
+  }
+  function switchYtMode(mode) {
+    ytMode = mode === "shorts" ? "shorts" : "home";
+    $("yt-home-pane")?.classList.toggle("active", ytMode === "home");
+    $("yt-shorts-pane")?.classList.toggle("active", ytMode === "shorts");
+    $("yt-nav-home")?.classList.toggle("active", ytMode === "home");
+    $("yt-nav-shorts")?.classList.toggle("active", ytMode === "shorts");
+    if ($("yt-header-title")) $("yt-header-title").textContent = ytMode === "shorts" ? "Shorts" : "YouTube";
+    if (ytMode === "shorts") {
+      stopYouTube();
+      loadShort(ytShortIdx);
+    } else {
+      stopShorts();
+      renderYouTube();
+    }
+  }
 
   function parseYtId(raw) {
     const s = String(raw || "").trim();
@@ -261,6 +316,7 @@
     const fr = $("yt-iframe");
     if (box) box.classList.add("hidden");
     if (fr) fr.src = "";
+    stopShorts();
     ytCurrentVid = null;
   }
   function updateYtLikeBtn() {
@@ -650,6 +706,20 @@
     $("as-search")?.addEventListener("input", renderAppStore);
 
     // YouTube
+    $("yt-nav-home")?.addEventListener("click", () => switchYtMode("home"));
+    $("yt-nav-shorts")?.addEventListener("click", () => switchYtMode("shorts"));
+    $("yt-short-prev")?.addEventListener("click", () => loadShort(ytShortIdx - 1));
+    $("yt-short-next")?.addEventListener("click", () => loadShort(ytShortIdx + 1));
+    $("yt-short-like")?.addEventListener("click", () => {
+      const list = getShortsList();
+      const cur = list[ytShortIdx % Math.max(1, list.length)];
+      if (!cur) return;
+      const idx = ytSaved.findIndex((v) => v.id === cur.id);
+      if (idx >= 0) ytSaved.splice(idx, 1);
+      else ytSaved.unshift(cur);
+      saveJSON("srr_yt_saved", ytSaved);
+      updateShortLikeBtn();
+    });
     $("yt-search-btn")?.addEventListener("click", () => runYouTubeSearch($("yt-search")?.value || ""));
     $("yt-search")?.addEventListener("keydown", (e) => {
       if (e.key === "Enter") { e.preventDefault(); runYouTubeSearch($("yt-search")?.value || ""); }

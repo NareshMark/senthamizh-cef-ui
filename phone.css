@@ -726,6 +726,103 @@ button.ios-search-pill {
 }
 .yt-sub { font-size: 9px; color: #AAAAAA; margin-top: 2px; }
 
+/* YouTube Home / Shorts Panes & Bottom Nav */
+.yt-pane {
+  display: none;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.yt-pane.active { display: flex; }
+
+.yt-shorts-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #000000;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.yt-shorts-frame {
+  width: 100%;
+  height: 100%;
+  display: block;
+  background: #000000;
+}
+.yt-shorts-actions {
+  position: absolute;
+  right: 8px;
+  bottom: 58px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 3;
+}
+.yt-short-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(15, 15, 15, 0.72);
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.yt-short-btn.liked { color: #FF453A; border-color: #FF453A; }
+.yt-shorts-info {
+  position: absolute;
+  left: 8px;
+  right: 50px;
+  bottom: 8px;
+  padding: 5px 8px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.62);
+  pointer-events: none;
+  z-index: 3;
+}
+.yt-short-title {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #FFFFFF;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.yt-short-ch { font-size: 9px; color: #CBD5E1; }
+
+.yt-bottom-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 6px 4px 2px;
+  margin-top: 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  background: #0F0F0F;
+  flex-shrink: 0;
+}
+.yt-nav-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  background: none;
+  border: none;
+  color: #8E8E93;
+  font-size: 9px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 3px 0;
+}
+.yt-nav-btn svg { width: 19px; height: 19px; fill: currentColor; }
+.yt-nav-btn.active { color: #FFFFFF; }
+
 /* Calculator */
 .calc-disp {
   text-align: right;
