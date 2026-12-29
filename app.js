@@ -217,7 +217,12 @@ function renderInventoryGrid(gridId, items, totalSlots = 20, showHotbar = false)
 
       const meta = document.createElement("div");
       meta.className = "slot-meta";
-      meta.textContent = `${item.weight || ""} ${item.amount || 1}x`.trim();
+      if (typeof item.price === "number" && item.price >= 0) {
+        meta.style.color = "#4ADE80";
+        meta.textContent = `$${item.price.toLocaleString("en-US")}`;
+      } else {
+        meta.textContent = `${item.weight || ""} ${item.amount || 1}x`.trim();
+      }
 
       const icon = document.createElement("div");
       icon.className = "slot-icon";
