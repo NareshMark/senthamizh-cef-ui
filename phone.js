@@ -223,7 +223,7 @@
     });
   }
 
-  // ---------- YOUTUBE (REAL PLAYER + LIVE SEARCH + THUMBNAILS) ----------
+  // ---------- YOUTUBE (TAMIL-FIRST + REAL SHORTS + THUMBNAILS) ----------
   const YT_DEFAULT_HOME = [
     { id: "4NRXx6U8ABQ", title: "The Weeknd - Blinding Lights (Official Video)", ch: "The Weeknd", dur: "4:22", views: "880M views" },
     { id: "kJQP7kiw5Fk", title: "Luis Fonsi - Despacito ft. Daddy Yankee", ch: "Luis Fonsi", dur: "4:42", views: "8.5B views" },
@@ -234,11 +234,8 @@
     { id: "kJQP7kiw5Fk", title: "Luis Fonsi - Despacito ft. Daddy Yankee", ch: "Luis Fonsi", dur: "4:42", views: "8.5B views" },
   ];
   const YT_BLOCKED_OLD = new Set(["bh0jED38fHw", "GKOof2FxZ00", "jfKfPfyJRdk"]);
-  const YT_SHORTS_DEFAULT = [
-    { id: "4NRXx6U8ABQ", title: "Blinding Lights — Short Clip", ch: "@TheWeeknd" },
-    { id: "OPf0YbXqDm0", title: "Uptown Funk — Vibes", ch: "@MarkRonson" },
-    { id: "kJQP7kiw5Fk", title: "Despacito — Throwback", ch: "@LuisFonsi" },
-  ];
+  let ytTamilCache = null;
+  let ytShortsCache = null;
   let ytSaved = loadJSON("srr_yt_saved", []).filter((v) => v && !YT_BLOCKED_OLD.has(v.id));
   let ytCustom = loadJSON("srr_yt_videos", []).filter((v) => v && !YT_BLOCKED_OLD.has(v.id));
   let ytCurrentVid = null;
@@ -247,9 +244,17 @@
   let ytShortIdx = 0;
   let ytSearchResults = null;
 
+  function ytEmbedUrl(id, isShort) {
+    const base = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}`;
+    const params = "autoplay=1&rel=0&playsinline=1&modestbranding=1&iv_load_policy=3";
+    return isShort
+      ? `${base}?${params}&loop=1&playlist=${encodeURIComponent(id)}`
+      : `${base}?${params}`;
+  }
   function getShortsList() {
-    const extra = ytCustom.filter((v) => v && v.id);
-    const merged = [...extra, ...YT_SHORTS_DEFAULT];
+    const list = (ytShortsCache && ytShortsCache.length) ? ytShortsCache : [];
+    const customShorts = ytCustom.filter((v) => v && v.isShort);
+    const merged = [...customShorts, ...list];
     return merged.filter((v, i, arr) => arr.findIndex((o) => o.id === v.id) === i);
   }
   function stopShorts() {
@@ -265,15 +270,46 @@
     b.innerHTML = isLiked ? "&#9829;" : "&#9825;";
     b.classList.toggle("liked", isLiked);
   }
-  function loadShort(idx) {
-    const list = getShortsList();
-    if (!list.length) return;
+  async function ensureTamilHome() {
+    if (ytTamilCache && ytTamilCache.length) return;
+    setYtStatus("Loading Tamil YouTube...");
+    const live = await fetchLiveYouTube("tamil trending songs 2025");
+    if (live && live.length) {
+      ytTamilCache = live.filter((v) => !v.durSec || v.durSec > 65);
+      setYtStatus("");
+      if (ytMode === "home" && !ytSearchResults) renderYouTube();
+    } else {
+      setYtStatus("");
+    }
+  }
+  async function ensureTamilShorts() {
+    if (ytShortsCache && ytShortsCache.length) return true;
+    if ($("yt-short-title")) $("yt-short-title").textContent = "Loading Tamil Shorts...";
+    if ($("yt-short-ch")) $("yt-short-ch").textContent = "#shorts";
+    const live = await fetchLiveYouTube("tamil shorts #shorts");
+    if (live && live.length) {
+      const onlyShorts = live.filter((v) => v.durSec > 0 && v.durSec <= 65);
+      ytShortsCache = onlyShorts.length ? onlyShorts : live;
+      return true;
+    }
+    return false;
+  }
+  async function loadShort(idx) {
+    let list = getShortsList();
+    if (!list.length) {
+      await ensureTamilShorts();
+      list = getShortsList();
+    }
+    if (!list.length) {
+      if ($("yt-short-title")) $("yt-short-title").textContent = "No Shorts loaded — paste a #shorts link via +";
+      return;
+    }
     ytShortIdx = ((idx % list.length) + list.length) % list.length;
     const cur = list[ytShortIdx];
     const sf = $("yt-shorts-iframe");
     if (sf) {
       sf.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
-      sf.src = `https://www.youtube.com/embed/${encodeURIComponent(cur.id)}?autoplay=1&rel=0&playsinline=1&loop=1&playlist=${encodeURIComponent(cur.id)}`;
+      sf.src = ytEmbedUrl(cur.id, true);
     }
     if ($("yt-short-title")) $("yt-short-title").textContent = cur.title || cur.id;
     if ($("yt-short-ch")) $("yt-short-ch").textContent = cur.ch || "@youtube";
@@ -334,10 +370,10 @@
     ytCurrentVid = vid;
     if (title) title.textContent = vid.title || vid.id;
     fr.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
-    fr.src = `https://www.youtube.com/embed/${encodeURIComponent(vid.id)}?autoplay=1&rel=0&playsinline=1`;
+    fr.src = ytEmbedUrl(vid.id, false);
     box.classList.remove("hidden");
     if (location.protocol === "file:") {
-      setYtStatus("YouTube blocks file:// (Error 153). Upload to GitHub Pages (https://) to play!");
+      setYtStatus("YouTube blocks file:// (Error 153). Open on https:// GitHub Pages to play!");
     } else {
       setYtStatus("");
     }
@@ -371,6 +407,7 @@
               id,
               title: x.title || id,
               ch: x.uploaderName || "YouTube",
+              durSec: Number(x.duration || 0),
               dur: fmtDur(x.duration),
               views: x.views > 0 ? `${Number(x.views).toLocaleString()} views` : "",
             } : null;
@@ -417,9 +454,13 @@
     let items = [];
     if (ytSearchResults) items = ytSearchResults;
     else if (ytTab === "saved") items = ytSaved;
-    else if (ytTab === "tamil") items = [...ytCustom, ...YT_DEFAULT_TAMIL];
-    else if (ytTab === "gaming") items = [...ytCustom, ...YT_DEFAULT_HOME.filter((v) => v.id !== "jfKfPfyJRdk")];
-    else items = [...ytCustom, ...YT_DEFAULT_HOME];
+    else if (ytTab === "tamil") items = (ytTamilCache && ytTamilCache.length) ? [...ytCustom.filter((v) => !v.isShort), ...ytTamilCache] : [...ytCustom.filter((v) => !v.isShort), ...YT_DEFAULT_TAMIL];
+    else if (ytTab === "gaming") items = [...ytCustom.filter((v) => !v.isShort), ...YT_DEFAULT_HOME];
+    else {
+      if (!ytTamilCache) ensureTamilHome();
+      const base = (ytTamilCache && ytTamilCache.length) ? ytTamilCache : YT_DEFAULT_HOME;
+      items = [...ytCustom.filter((v) => !v.isShort), ...base];
+    }
 
     list.innerHTML = "";
     if (!items.length) {
@@ -751,17 +792,24 @@
       window.open(`https://www.youtube.com/watch?v=${encodeURIComponent(ytCurrentVid.id)}`, "_blank");
     });
     $("yt-new-btn")?.addEventListener("click", () => {
-      const id = parseYtId($("yt-new-url")?.value || "");
+      const rawUrl = ($("yt-new-url")?.value || "").trim();
+      const id = parseYtId(rawUrl);
       if (!id) return;
-      const title = ($("yt-new-title")?.value || "").trim() || `YouTube Video (${id})`;
-      const vid = { id, title, ch: phoneState.playerName, dur: "YT", views: "Saved" };
+      const isShort = /\/shorts\//i.test(rawUrl);
+      const title = ($("yt-new-title")?.value || "").trim() || (isShort ? `YouTube Short (${id})` : `YouTube Video (${id})`);
+      const vid = { id, title, ch: phoneState.playerName, dur: isShort ? "SHORT" : "YT", views: "Saved", isShort };
       ytCustom.unshift(vid);
       saveJSON("srr_yt_videos", ytCustom);
       $("yt-new-title").value = "";
       $("yt-new-url").value = "";
       $("yt-add-box")?.classList.add("hidden");
-      renderYouTube();
-      playYouTube(vid);
+      if (isShort) {
+        switchYtMode("shorts");
+        loadShort(0);
+      } else {
+        renderYouTube();
+        playYouTube(vid);
+      }
     });
 
     // Instagram
