@@ -751,6 +751,7 @@ if (location.search.includes("preview=") || !isInGame) {
   };
 
   const bar = document.createElement("div");
+  bar.id = "preview-bar";
   bar.style.cssText = "position:fixed;top:14px;left:14px;z-index:9999;display:flex;gap:6px;flex-wrap:wrap;";
   const makeBtn = (label, onClick) => {
     const b = document.createElement("button");
