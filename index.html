@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
   <title>Senthamizh RE-RISE — In-Game CEF UI</title>
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="phone.css" />
 </head>
 <body>
   <!-- LOGIN / REGISTER MODAL -->
@@ -249,7 +250,158 @@
     <div id="hud-id" class="hud-id">0</div>
   </div>
 
+  <!-- iPHONE 18 PRO MAX (iOS 27 LIQUID GLASS UI) -->
+  <div id="iphone-wrap" class="iphone-wrap hidden">
+    <div class="iphone-frame">
+      <div id="iphone-screen" class="iphone-screen wp-titanium">
+        <!-- Status Bar + Dynamic Island -->
+        <div class="ios-status">
+          <span id="ios-clock">12:00</span>
+          <div class="ios-island"><span class="ios-island-dot"></span><span>5G</span></div>
+          <div class="ios-indicators">
+            <div class="ios-batt"><span></span></div>
+          </div>
+        </div>
+
+        <div class="ios-body">
+          <!-- HOME SCREEN -->
+          <div id="ios-view-home" class="ios-view active">
+            <div class="ios-widget">
+              <div>
+                <div id="ios-widget-time" class="ios-widget-time">12:00</div>
+                <div class="ios-widget-sub">Senthamizh RE-RISE</div>
+              </div>
+              <img src="logo.png" alt="Logo" class="ios-widget-logo" />
+            </div>
+
+            <div class="ios-grid">
+              <button class="ios-app" data-ios-open="ios-view-phone"><div class="ios-icon phone">📞</div><span>Phone</span></button>
+              <button class="ios-app" data-ios-open="ios-view-sms"><div class="ios-icon sms">💬</div><span>Messages</span></button>
+              <button class="ios-app" data-ios-open="ios-view-bank"><div class="ios-icon bank">💳</div><span>Wallet</span></button>
+              <button class="ios-app" data-ios-open="ios-view-gps"><div class="ios-icon gps">📍</div><span>Maps</span></button>
+              <button id="ios-btn-camera" class="ios-app"><div class="ios-icon camera">📷</div><span>Camera</span></button>
+              <button class="ios-app" data-ios-open="ios-view-settings"><div class="ios-icon set">⚙️</div><span>Settings</span></button>
+            </div>
+
+            <div class="ios-dock">
+              <button class="ios-app" data-ios-open="ios-view-phone"><div class="ios-icon phone">📞</div></button>
+              <button class="ios-app" data-ios-open="ios-view-sms"><div class="ios-icon sms">💬</div></button>
+              <button class="ios-app" data-ios-open="ios-view-bank"><div class="ios-icon bank">💳</div></button>
+              <button class="ios-app" data-ios-open="ios-view-gps"><div class="ios-icon gps">📍</div></button>
+            </div>
+          </div>
+
+          <!-- PHONE / DIALER APP -->
+          <div id="ios-view-phone" class="ios-view">
+            <div class="ios-app-head">
+              <button class="ios-back">&lsaquo; Home</button>
+              <span class="ios-app-title">Phone</span>
+              <span style="width:46px"></span>
+            </div>
+            <input id="ios-dial-input" class="ios-dial-display" type="text" placeholder="Enter number" maxlength="10" />
+            <div class="ios-keypad">
+              <button class="ios-key" data-key="1">1</button>
+              <button class="ios-key" data-key="2">2</button>
+              <button class="ios-key" data-key="3">3</button>
+              <button class="ios-key" data-key="4">4</button>
+              <button class="ios-key" data-key="5">5</button>
+              <button class="ios-key" data-key="6">6</button>
+              <button class="ios-key" data-key="7">7</button>
+              <button class="ios-key" data-key="8">8</button>
+              <button class="ios-key" data-key="9">9</button>
+              <button class="ios-key" data-key="*">*</button>
+              <button class="ios-key" data-key="0">0</button>
+              <button class="ios-key" data-key="del">&#9003;</button>
+            </div>
+            <div class="ios-call-row">
+              <button id="ios-btn-call" class="ios-call-btn green">Call</button>
+              <button id="ios-btn-answer" class="ios-call-btn green">Answer</button>
+              <button id="ios-btn-hangup" class="ios-call-btn red">End</button>
+            </div>
+          </div>
+
+          <!-- MESSAGES / SMS APP -->
+          <div id="ios-view-sms" class="ios-view">
+            <div class="ios-app-head">
+              <button class="ios-back">&lsaquo; Home</button>
+              <span class="ios-app-title">Messages</span>
+              <span style="width:46px"></span>
+            </div>
+            <div class="ios-card">
+              <input id="ios-sms-to" class="ios-input" type="text" placeholder="Recipient number" maxlength="10" />
+              <textarea id="ios-sms-msg" class="ios-textarea" placeholder="Type your message..."></textarea>
+              <button id="ios-btn-sms" class="ios-btn-full">Send iMessage</button>
+            </div>
+          </div>
+
+          <!-- WALLET / BANK APP -->
+          <div id="ios-view-bank" class="ios-view">
+            <div class="ios-app-head">
+              <button class="ios-back">&lsaquo; Home</button>
+              <span class="ios-app-title">Wallet</span>
+              <span style="width:46px"></span>
+            </div>
+            <div class="ios-bank-card">
+              <div class="ios-bank-label">BANK BALANCE</div>
+              <div id="ios-bank-bal" class="ios-bank-bal">$0</div>
+            </div>
+            <div class="ios-card">
+              <div class="ios-bank-label">CASH ON HAND</div>
+              <div id="ios-cash-bal" style="font-size:20px;font-weight:800;color:#4ADE80;margin-top:3px;">$0</div>
+            </div>
+            <div class="ios-card" style="font-size:11px;color:#CBD5E1;line-height:1.45;">
+              Visit any ATM or Bank branch to deposit, withdraw, or transfer funds securely.
+            </div>
+          </div>
+
+          <!-- MAPS / GPS APP -->
+          <div id="ios-view-gps" class="ios-view">
+            <div class="ios-app-head">
+              <button class="ios-back">&lsaquo; Home</button>
+              <span class="ios-app-title">Maps</span>
+              <span style="width:46px"></span>
+            </div>
+            <button class="ios-list-btn" data-gps="lspd"><span>LSPD Station</span><span>&rsaquo;</span></button>
+            <button class="ios-list-btn" data-gps="hospital"><span>Hospital</span><span>&rsaquo;</span></button>
+            <button class="ios-list-btn" data-gps="bank"><span>Central Bank</span><span>&rsaquo;</span></button>
+            <button class="ios-list-btn" data-gps="store"><span>24/7 Store</span><span>&rsaquo;</span></button>
+            <button class="ios-list-btn" data-gps="restaurant"><span>Restaurant</span><span>&rsaquo;</span></button>
+            <button class="ios-list-btn" data-gps="garage"><span>Public Garage</span><span>&rsaquo;</span></button>
+          </div>
+
+          <!-- SETTINGS APP -->
+          <div id="ios-view-settings" class="ios-view">
+            <div class="ios-app-head">
+              <button class="ios-back">&lsaquo; Home</button>
+              <span class="ios-app-title">Settings</span>
+              <span style="width:46px"></span>
+            </div>
+            <div class="ios-card" style="font-size:11px;display:flex;flex-direction:column;gap:5px;">
+              <div style="display:flex;justify-content:space-between;"><span style="color:#94A3B8">Model</span><b>iPhone 18 Pro Max</b></div>
+              <div style="display:flex;justify-content:space-between;"><span style="color:#94A3B8">Software</span><b>iOS 27.0</b></div>
+              <div style="display:flex;justify-content:space-between;"><span style="color:#94A3B8">My Number</span><b id="ios-my-number">-</b></div>
+              <div style="display:flex;justify-content:space-between;"><span style="color:#94A3B8">Citizen ID</span><b id="ios-set-id">#0</b></div>
+            </div>
+            <div style="font-size:10px;font-weight:700;color:#CBD5E1;margin:4px 0 6px;letter-spacing:0.6px;">WALLPAPER</div>
+            <div class="ios-wp-row">
+              <button class="ios-wp-btn" style="background:#5a412e;" data-wp="wp-titanium">Titanium</button>
+              <button class="ios-wp-btn" style="background:#0369a1;" data-wp="wp-ocean">Ocean</button>
+              <button class="ios-wp-btn" style="background:#c2410c;" data-wp="wp-orange">Orange</button>
+              <button class="ios-wp-btn" style="background:#312e81;" data-wp="wp-midnight">Midnight</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Home Indicator -->
+        <div id="ios-home-bar" class="ios-home-bar-wrap" title="Home / Close">
+          <div class="ios-home-bar"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="icons.js"></script>
   <script src="app.js"></script>
+  <script src="phone.js"></script>
 </body>
 </html>
