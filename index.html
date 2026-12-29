@@ -270,51 +270,40 @@
           </div>
 
           <div class="ios-body">
-            <!-- HOME SCREEN -->
+            <!-- HOME SCREEN (EXACT iPHONE 18 PRO MAX iOS 27) -->
             <div id="ios-view-home" class="ios-view active">
-              <div class="ios-widget">
-                <div>
-                  <div class="ios-widget-date">SENTHAMIZH &bull; 5G</div>
-                  <div id="ios-widget-time" class="ios-widget-time">12:00</div>
-                  <div class="ios-widget-sub">iPhone 18 Pro Max</div>
+              <!-- Top 2 White Widgets: Notes + Calendar -->
+              <div class="ios-widgets-row">
+                <div class="ios-w-wrap" data-ios-open="ios-view-notes" style="cursor:pointer;">
+                  <div class="ios-w-card">
+                    <div class="ios-w-notes-head">Notes</div>
+                    <div id="ios-w-notes-body" class="ios-w-notes-body">No Notes</div>
+                  </div>
+                  <span class="ios-w-label">Notes</span>
                 </div>
-                <img src="logo.png" alt="Logo" class="ios-widget-logo" />
+                <div class="ios-w-wrap" data-ios-open="ios-view-clock" style="cursor:pointer;">
+                  <div class="ios-w-card">
+                    <div class="ios-w-cal-body">
+                      <div id="ios-w-cal-day" class="ios-w-cal-day">TUESDAY</div>
+                      <div id="ios-w-cal-num" class="ios-w-cal-num">22</div>
+                      <div id="ios-w-cal-ev" class="ios-w-cal-ev">No Events Today</div>
+                    </div>
+                  </div>
+                  <span class="ios-w-label">Calendar</span>
+                </div>
               </div>
 
-              <div class="ios-grid">
-                <button class="ios-app" data-ios-open="ios-view-phone">
-                  <div class="ios-icon"><svg viewBox="0 0 60 60"><defs><linearGradient id="gPh" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#64F37A"/><stop offset="100%" stop-color="#19B83C"/></linearGradient></defs><rect width="60" height="60" fill="url(#gPh)"/><path d="M21 15c1.6 0 3 .9 3.6 2.4l2.1 4.9c.5 1.3.2 2.8-.8 3.8l-2.3 2.3a22.5 22.5 0 0 0 8 8l2.3-2.3c1-1 2.5-1.3 3.8-.8l4.9 2.1c1.5.6 2.4 2 2.4 3.6v3.2c0 2.2-1.8 4-4 4C24.9 46.2 13.8 35.1 13.8 19c0-2.2 1.8-4 4-4H21z" fill="#fff"/></svg></div>
-                  <span>Phone</span>
-                </button>
-                <button class="ios-app" data-ios-open="ios-view-sms">
-                  <div class="ios-icon"><svg viewBox="0 0 60 60"><defs><linearGradient id="gMs" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#64F37A"/><stop offset="100%" stop-color="#14B835"/></linearGradient></defs><rect width="60" height="60" fill="url(#gMs)"/><path d="M30 14c-11 0-19.5 6.9-19.5 15.5 0 4.8 2.7 9.1 7 12l-2.1 6.2 6.8-3.5c2.4.6 5.1.9 7.8.9 11 0 19.5-6.9 19.5-15.6C49.5 20.9 41 14 30 14z" fill="#fff"/></svg></div>
-                  <span>Messages</span>
-                </button>
-                <button class="ios-app" data-ios-open="ios-view-bank">
-                  <div class="ios-icon"><svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#1C1C1E"/><rect x="9" y="13" width="42" height="22" rx="4" fill="#3B82F6"/><rect x="9" y="19" width="42" height="22" rx="4" fill="#F59E0B"/><rect x="9" y="25" width="42" height="22" rx="4" fill="#22C55E"/><path d="M9 32h13c1.6 3.2 4.5 5 8 5s6.4-1.8 8-5h13v13a4 4 0 0 1-4 4H13a4 4 0 0 1-4-4V32z" fill="#D1C7B8"/></svg></div>
-                  <span>Wallet</span>
-                </button>
-                <button class="ios-app" data-ios-open="ios-view-gps">
-                  <div class="ios-icon"><svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#E5E7EB"/><path d="M0 0h30v26H0z" fill="#86EFAC"/><path d="M30 0h30v26H30z" fill="#FDE68A"/><path d="M0 26h60v8H0z" fill="#FFFFFF"/><path d="M26 0h8v60h-8z" fill="#3B82F6"/><path d="M30 14c-6 0-10.5 4.4-10.5 10 0 7.2 10.5 18 10.5 18s10.5-10.8 10.5-18c0-5.6-4.5-10-10.5-10z" fill="#EF4444"/><circle cx="30" cy="24" r="4" fill="#FFF"/></svg></div>
-                  <span>Maps</span>
-                </button>
-                <button id="ios-btn-camera" class="ios-app">
-                  <div class="ios-icon"><svg viewBox="0 0 60 60"><defs><linearGradient id="gCm" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E5E7EB"/><stop offset="100%" stop-color="#9CA3AF"/></linearGradient></defs><rect width="60" height="60" fill="url(#gCm)"/><path d="M21 17h18l3 4h6a4 4 0 0 1 4 4v18a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V25a4 4 0 0 1 4-4h6l3-4z" fill="#1F2937"/><circle cx="30" cy="34" r="8.5" fill="#111827" stroke="#9CA3AF" stroke-width="2.5"/><circle cx="30" cy="34" r="4" fill="#374151"/><circle cx="44" cy="26" r="2" fill="#FBBF24"/></svg></div>
-                  <span>Camera</span>
-                </button>
-                <button class="ios-app" data-ios-open="ios-view-settings">
-                  <div class="ios-icon"><svg viewBox="0 0 60 60"><defs><linearGradient id="gSt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9CA3AF"/><stop offset="100%" stop-color="#4B5563"/></linearGradient></defs><rect width="60" height="60" fill="url(#gSt)"/><circle cx="30" cy="30" r="16" fill="none" stroke="#1F2937" stroke-width="5" stroke-dasharray="6 4.5"/><circle cx="30" cy="30" r="11" fill="none" stroke="#E5E7EB" stroke-width="4"/><circle cx="30" cy="30" r="4.5" fill="#1F2937"/></svg></div>
-                  <span>Settings</span>
-                </button>
-              </div>
+              <!-- Dynamic App Grid (populated by phone.js: working + App Store installed apps) -->
+              <div id="ios-app-grid" class="ios-grid"></div>
 
-              <div class="ios-dots"><span class="active"></span><span></span></div>
+              <button id="ios-search-btn" class="ios-search-pill" data-ios-open="ios-view-appstore">&#128269; Search Apps</button>
 
+              <!-- 4-Icon Frosted Dock -->
               <div class="ios-dock">
-                <button class="ios-app" data-ios-open="ios-view-phone"><div class="ios-icon"><svg viewBox="0 0 60 60"><rect width="60" height="60" fill="url(#gPh)"/><path d="M21 15c1.6 0 3 .9 3.6 2.4l2.1 4.9c.5 1.3.2 2.8-.8 3.8l-2.3 2.3a22.5 22.5 0 0 0 8 8l2.3-2.3c1-1 2.5-1.3 3.8-.8l4.9 2.1c1.5.6 2.4 2 2.4 3.6v3.2c0 2.2-1.8 4-4 4C24.9 46.2 13.8 35.1 13.8 19c0-2.2 1.8-4 4-4H21z" fill="#fff"/></svg></div></button>
-                <button class="ios-app" data-ios-open="ios-view-sms"><div class="ios-icon"><svg viewBox="0 0 60 60"><rect width="60" height="60" fill="url(#gMs)"/><path d="M30 14c-11 0-19.5 6.9-19.5 15.5 0 4.8 2.7 9.1 7 12l-2.1 6.2 6.8-3.5c2.4.6 5.1.9 7.8.9 11 0 19.5-6.9 19.5-15.6C49.5 20.9 41 14 30 14z" fill="#fff"/></svg></div></button>
-                <button class="ios-app" data-ios-open="ios-view-bank"><div class="ios-icon"><svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#1C1C1E"/><rect x="9" y="13" width="42" height="22" rx="4" fill="#3B82F6"/><rect x="9" y="19" width="42" height="22" rx="4" fill="#F59E0B"/><rect x="9" y="25" width="42" height="22" rx="4" fill="#22C55E"/><path d="M9 32h13c1.6 3.2 4.5 5 8 5s6.4-1.8 8-5h13v13a4 4 0 0 1-4 4H13a4 4 0 0 1-4-4V32z" fill="#D1C7B8"/></svg></div></button>
-                <button class="ios-app" data-ios-open="ios-view-gps"><div class="ios-icon"><svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#E5E7EB"/><path d="M0 0h30v26H0z" fill="#86EFAC"/><path d="M30 0h30v26H30z" fill="#FDE68A"/><path d="M0 26h60v8H0z" fill="#FFFFFF"/><path d="M26 0h8v60h-8z" fill="#3B82F6"/><path d="M30 14c-6 0-10.5 4.4-10.5 10 0 7.2 10.5 18 10.5 18s10.5-10.8 10.5-18c0-5.6-4.5-10-10.5-10z" fill="#EF4444"/><circle cx="30" cy="24" r="4" fill="#FFF"/></svg></div></button>
+                <button class="ios-app" data-ios-open="ios-view-phone" title="Phone"><div class="ios-icon"><svg viewBox="0 0 60 60"><defs><linearGradient id="gPh" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#64F37A"/><stop offset="100%" stop-color="#19B83C"/></linearGradient></defs><rect width="60" height="60" fill="url(#gPh)"/><path d="M21 15c1.6 0 3 .9 3.6 2.4l2.1 4.9c.5 1.3.2 2.8-.8 3.8l-2.3 2.3a22.5 22.5 0 0 0 8 8l2.3-2.3c1-1 2.5-1.3 3.8-.8l4.9 2.1c1.5.6 2.4 2 2.4 3.6v3.2c0 2.2-1.8 4-4 4C24.9 46.2 13.8 35.1 13.8 19c0-2.2 1.8-4 4-4H21z" fill="#fff"/></svg></div></button>
+                <button class="ios-app" data-ios-open="ios-view-sms" title="Messages"><div class="ios-icon"><svg viewBox="0 0 60 60"><defs><linearGradient id="gMs" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#64F37A"/><stop offset="100%" stop-color="#14B835"/></linearGradient></defs><rect width="60" height="60" fill="url(#gMs)"/><path d="M30 14c-11 0-19.5 6.9-19.5 15.5 0 4.8 2.7 9.1 7 12l-2.1 6.2 6.8-3.5c2.4.6 5.1.9 7.8.9 11 0 19.5-6.9 19.5-15.6C49.5 20.9 41 14 30 14z" fill="#fff"/></svg></div></button>
+                <button class="ios-app" data-ios-open="ios-view-appstore" title="App Store"><div class="ios-icon"><svg viewBox="0 0 60 60"><defs><linearGradient id="gAsD" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#2563EB"/></linearGradient></defs><rect width="60" height="60" fill="url(#gAsD)"/><path d="M30 14L17 44M30 14l13 30M15 36h30" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/></svg></div></button>
+                <button class="ios-app" data-ios-open="ios-view-bank" title="Wallet"><div class="ios-icon"><svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#1C1C1E"/><rect x="9" y="13" width="42" height="22" rx="4" fill="#3B82F6"/><rect x="9" y="19" width="42" height="22" rx="4" fill="#F59E0B"/><rect x="9" y="25" width="42" height="22" rx="4" fill="#22C55E"/><path d="M9 32h13c1.6 3.2 4.5 5 8 5s6.4-1.8 8-5h13v13a4 4 0 0 1-4 4H13a4 4 0 0 1-4-4V32z" fill="#D1C7B8"/></svg></div></button>
               </div>
             </div>
 
@@ -416,6 +405,224 @@
                 <button class="ios-wp-btn" style="background:#c2410c;" data-wp="wp-orange">Orange</button>
                 <button class="ios-wp-btn" style="background:#4338ca;" data-wp="wp-midnight">Midnight</button>
               </div>
+              <div style="font-size:10px;font-weight:700;color:#CBD5E1;margin:10px 0 6px;letter-spacing:0.6px;">STORAGE</div>
+              <button class="ios-btn-full" style="background:#0A84FF;" data-ios-open="ios-view-appstore">Manage Installed Apps</button>
+            </div>
+
+            <!-- APP STORE -->
+            <div id="ios-view-appstore" class="ios-view">
+              <div class="ios-app-head">
+                <button class="ios-back">&lsaquo; Home</button>
+                <span class="ios-app-title">App Store</span>
+                <span style="width:46px"></span>
+              </div>
+              <input id="as-search" class="ios-input" type="text" placeholder="Search apps &amp; social..." />
+              <div id="as-list" class="ios-scroll"></div>
+            </div>
+
+            <!-- YOUTUBE (REAL WORKING EMBEDDED PLAYER + LIVE SEARCH) -->
+            <div id="ios-view-youtube" class="ios-view yt-dark">
+              <div class="ios-app-head" style="margin-bottom:6px;padding-bottom:7px;">
+                <button class="ios-back">&lsaquo; Home</button>
+                <span class="ios-app-title" style="display:flex;align-items:center;gap:4px;">
+                  <span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:13px;border-radius:3px;background:#FF0000;color:#fff;font-size:8px;">&#9654;</span>
+                  <span>YouTube</span>
+                </span>
+                <button id="yt-add-toggle" class="ios-mini-btn" title="Paste URL/ID">+</button>
+              </div>
+
+              <div class="yt-search-row">
+                <input id="yt-search" class="ios-input" style="margin:0;flex:1;padding:7px 10px;" type="text" placeholder="Search YouTube or paste URL..." />
+                <button id="yt-search-btn" class="yt-go-btn">Go</button>
+              </div>
+
+              <div id="yt-add-box" class="ios-card hidden" style="padding:8px;margin-bottom:6px;">
+                <input id="yt-new-title" class="ios-input" type="text" placeholder="Video title (optional)" />
+                <input id="yt-new-url" class="ios-input" type="text" placeholder="YouTube URL or 11-char ID" />
+                <button id="yt-new-btn" class="ios-btn-full" style="background:#FF0000;">Play &amp; Save Video</button>
+              </div>
+
+              <div id="yt-player-box" class="ios-yt-player hidden">
+                <div class="ios-yt-player-bar">
+                  <span id="yt-now-title" class="ios-ellipsis">Playing...</span>
+                  <div style="display:flex;gap:4px;flex-shrink:0;">
+                    <button id="yt-like-btn" class="ios-mini-btn" style="font-size:10px;">&#9825;</button>
+                    <button id="yt-ext-btn" class="ios-mini-btn" style="font-size:9px;" title="Open in browser">&#8599;</button>
+                    <button id="yt-close-player" class="ios-mini-btn" style="font-size:10px;">&#10005;</button>
+                  </div>
+                </div>
+                <iframe id="yt-iframe" class="ios-yt-frame" frameborder="0" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+              </div>
+
+              <div class="yt-chips">
+                <button class="yt-chip active" data-yt-tab="home">Home</button>
+                <button class="yt-chip" data-yt-tab="tamil">Tamil</button>
+                <button class="yt-chip" data-yt-tab="gaming">GTA RP</button>
+                <button class="yt-chip" data-yt-tab="saved">Saved</button>
+              </div>
+
+              <div id="yt-status" class="yt-status hidden"></div>
+              <div id="yt-list" class="ios-scroll"></div>
+            </div>
+
+            <!-- INSTAGRAM -->
+            <div id="ios-view-insta" class="ios-view">
+              <div class="ios-app-head">
+                <button class="ios-back">&lsaquo; Home</button>
+                <span class="ios-app-title" style="color:#F472B6;">Instagram</span>
+                <button id="ig-add-toggle" class="ios-mini-btn">+</button>
+              </div>
+              <div id="ig-add-box" class="ios-card hidden" style="padding:8px;">
+                <input id="ig-new-caption" class="ios-input" type="text" placeholder="Write a caption..." />
+                <input id="ig-new-loc" class="ios-input" type="text" placeholder="Location (e.g. Chennai Square)" />
+                <button id="ig-new-btn" class="ios-btn-full" style="background:linear-gradient(90deg,#F58529,#DD2A7B,#8134AF);">Share Post</button>
+              </div>
+              <div id="ig-feed" class="ios-scroll"></div>
+            </div>
+
+            <!-- X (TWITTER) -->
+            <div id="ios-view-x" class="ios-view">
+              <div class="ios-app-head">
+                <button class="ios-back">&lsaquo; Home</button>
+                <span class="ios-app-title">&#120143;</span>
+                <span style="width:46px"></span>
+              </div>
+              <div class="ios-card" style="padding:8px;">
+                <textarea id="x-new-text" class="ios-textarea" style="height:46px;margin-bottom:6px;" placeholder="What's happening in Chennai?"></textarea>
+                <button id="x-post-btn" class="ios-btn-full" style="background:#1D9BF0;">Post</button>
+              </div>
+              <div id="x-feed" class="ios-scroll"></div>
+            </div>
+
+            <!-- FACEBOOK -->
+            <div id="ios-view-fb" class="ios-view">
+              <div class="ios-app-head">
+                <button class="ios-back">&lsaquo; Home</button>
+                <span class="ios-app-title" style="color:#38BDF8;">facebook</span>
+                <span style="width:46px"></span>
+              </div>
+              <div class="ios-card" style="padding:8px;">
+                <input id="fb-new-text" class="ios-input" style="margin-bottom:6px;" type="text" placeholder="What's on your mind?" />
+                <button id="fb-post-btn" class="ios-btn-full" style="background:#1877F2;">Share Status</button>
+              </div>
+              <div id="fb-feed" class="ios-scroll"></div>
+            </div>
+
+            <!-- NOTES -->
+            <div id="ios-view-notes" class="ios-view">
+              <div class="ios-app-head">
+                <button class="ios-back">&lsaquo; Home</button>
+                <span class="ios-app-title" style="color:#FACC15;">Notes</span>
+                <span style="width:46px"></span>
+              </div>
+              <div class="ios-card" style="padding:8px;">
+                <input id="note-new-input" class="ios-input" style="margin-bottom:6px;" type="text" placeholder="New note..." />
+                <button id="note-add-btn" class="ios-btn-full" style="background:#F59E0B;color:#111827;">Save Note</button>
+              </div>
+              <div id="notes-list" class="ios-scroll"></div>
+            </div>
+
+            <!-- CLOCK / STOPWATCH -->
+            <div id="ios-view-clock" class="ios-view">
+              <div class="ios-app-head">
+                <button class="ios-back">&lsaquo; Home</button>
+                <span class="ios-app-title">Clock</span>
+                <span style="width:46px"></span>
+              </div>
+              <div class="ios-card" style="text-align:center;">
+                <div id="clk-big-time" style="font-size:38px;font-weight:700;letter-spacing:-1px;">10:00</div>
+                <div id="clk-date-sub" style="font-size:11px;color:#CBD5E1;margin-top:2px;">Tuesday, 22</div>
+              </div>
+              <div class="ios-card" style="text-align:center;">
+                <div style="font-size:10px;color:#94A3B8;font-weight:700;letter-spacing:0.6px;">STOPWATCH</div>
+                <div id="sw-display" style="font-size:28px;font-weight:700;margin:8px 0;font-variant-numeric:tabular-nums;">00:00.0</div>
+                <div style="display:flex;gap:8px;justify-content:center;">
+                  <button id="sw-toggle" class="ios-call-btn green" style="padding:7px 18px;">Start</button>
+                  <button id="sw-reset" class="ios-call-btn" style="background:#374151;padding:7px 16px;">Reset</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- CALCULATOR (App Store installable) -->
+            <div id="ios-view-calc" class="ios-view">
+              <div class="ios-app-head">
+                <button class="ios-back">&lsaquo; Home</button>
+                <span class="ios-app-title">Calculator</span>
+                <span style="width:46px"></span>
+              </div>
+              <div id="calc-disp" class="calc-disp">0</div>
+              <div class="calc-grid">
+                <button class="calc-btn fn" data-calc="C">C</button>
+                <button class="calc-btn fn" data-calc="del">&#9003;</button>
+                <button class="calc-btn fn" data-calc="%">%</button>
+                <button class="calc-btn op" data-calc="/">÷</button>
+                <button class="calc-btn" data-calc="7">7</button>
+                <button class="calc-btn" data-calc="8">8</button>
+                <button class="calc-btn" data-calc="9">9</button>
+                <button class="calc-btn op" data-calc="*">×</button>
+                <button class="calc-btn" data-calc="4">4</button>
+                <button class="calc-btn" data-calc="5">5</button>
+                <button class="calc-btn" data-calc="6">6</button>
+                <button class="calc-btn op" data-calc="-">−</button>
+                <button class="calc-btn" data-calc="1">1</button>
+                <button class="calc-btn" data-calc="2">2</button>
+                <button class="calc-btn" data-calc="3">3</button>
+                <button class="calc-btn op" data-calc="+">+</button>
+                <button class="calc-btn zero" data-calc="0">0</button>
+                <button class="calc-btn" data-calc=".">.</button>
+                <button class="calc-btn op" data-calc="=">=</button>
+              </div>
+            </div>
+
+            <!-- MUSIC / RADIO (App Store installable) -->
+            <div id="ios-view-music" class="ios-view">
+              <div class="ios-app-head">
+                <button class="ios-back">&lsaquo; Home</button>
+                <span class="ios-app-title" style="color:#FB7185;">Music</span>
+                <span style="width:46px"></span>
+              </div>
+              <div class="ios-card" style="text-align:center;">
+                <div class="music-art">&#9835;</div>
+                <div id="mu-title" style="font-size:14px;font-weight:700;margin-top:8px;">Senthamizh FM</div>
+                <div id="mu-artist" style="font-size:11px;color:#94A3B8;margin-top:2px;">Tamil City Vibes</div>
+                <div class="mu-controls">
+                  <button id="mu-prev" class="ios-mini-btn">&#9664;&#9664;</button>
+                  <button id="mu-play" class="ios-call-btn" style="background:#E11D48;padding:8px 20px;">Play</button>
+                  <button id="mu-next" class="ios-mini-btn">&#9654;&#9654;</button>
+                </div>
+              </div>
+              <div id="mu-tracks" class="ios-scroll"></div>
+            </div>
+
+            <!-- SAFARI (App Store installable) -->
+            <div id="ios-view-safari" class="ios-view">
+              <div class="ios-app-head">
+                <button class="ios-back">&lsaquo; Home</button>
+                <span class="ios-app-title" style="color:#60A5FA;">Safari</span>
+                <span style="width:46px"></span>
+              </div>
+              <input id="sf-input" class="ios-input" type="text" placeholder="Search or enter URL..." />
+              <div class="ios-scroll">
+                <div class="ios-card" style="font-size:11px;line-height:1.5;">
+                  <b>Senthamizh RE-RISE Portal</b><br/>
+                  <span style="color:#94A3B8;">Server IP: 51.68.107.75:11088</span><br/>
+                  <span style="color:#38BDF8;">discord.gg/mdS7JwENvf</span>
+                </div>
+                <button class="ios-list-btn" data-ios-open="ios-view-youtube"><span>Open YouTube</span><span>&rsaquo;</span></button>
+                <button class="ios-list-btn" data-ios-open="ios-view-insta"><span>Open Instagram</span><span>&rsaquo;</span></button>
+                <button class="ios-list-btn" data-ios-open="ios-view-x"><span>Open X</span><span>&rsaquo;</span></button>
+                <button class="ios-list-btn" data-ios-open="ios-view-fb"><span>Open Facebook</span><span>&rsaquo;</span></button>
+              </div>
+            </div>
+
+            <!-- CRYPTO (App Store installable) -->
+            <div id="ios-view-crypto" class="ios-view">
+              <div class="ios-app-head">
+                <button class="ios-back">&lsaquo; Home</button>
+                <span class="ios-app-title" style="color:#FBBF24;">Crypto</span>
+                <span style="width:46px"></span>
+              </div>
+              <div id="crypto-list" class="ios-scroll"></div>
             </div>
           </div>
 

@@ -78,9 +78,11 @@
 /* iOS 27 Layered Mesh Wallpapers */
 .iphone-screen.wp-titanium {
   background:
-    radial-gradient(ellipse at 25% 18%, rgba(214, 168, 124, 0.72) 0%, transparent 52%),
-    radial-gradient(ellipse at 82% 72%, rgba(120, 82, 52, 0.65) 0%, transparent 55%),
-    radial-gradient(ellipse at 50% 45%, rgba(62, 54, 48, 0.9) 0%, #090a0e 78%);
+    radial-gradient(ellipse at 18% 12%, rgba(235, 224, 206, 0.92) 0%, transparent 42%),
+    radial-gradient(ellipse at 72% 38%, rgba(168, 148, 122, 0.78) 0%, transparent 46%),
+    radial-gradient(ellipse at 32% 68%, rgba(124, 108, 92, 0.65) 0%, transparent 48%),
+    radial-gradient(ellipse at 85% 92%, rgba(56, 48, 42, 0.85) 0%, transparent 45%),
+    linear-gradient(155deg, #2b2728 0%, #5b5046 38%, #1d1a1f 75%, #121116 100%);
 }
 .iphone-screen.wp-ocean {
   background:
@@ -190,35 +192,76 @@
 .ios-view { display: none; flex-direction: column; height: 100%; }
 .ios-view.active { display: flex; }
 
-/* Authentic iOS Top Widget */
-.ios-widget {
-  margin-top: 8px;
-  padding: 13px 15px;
-  border-radius: 22px;
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.22);
+/* Exact Reference Dual Top Widgets (Notes + Calendar) */
+.ios-widgets-row {
+  margin-top: 6px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.ios-w-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.ios-w-label {
+  font-size: 8.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+.ios-w-card {
+  width: 100%;
+  height: 100px;
+  border-radius: 18px;
+  background: #FFFFFF;
+  overflow: hidden;
+  color: #111827;
+  display: flex;
+  flex-direction: column;
+}
+.ios-w-notes-head {
+  height: 26px;
+  padding: 0 10px;
+  background: linear-gradient(180deg, #FACC15, #F59E0B);
+  color: #FFFFFF;
+  font-size: 10px;
+  font-weight: 700;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 4px;
 }
-.ios-widget-date { font-size: 9px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: rgba(255,255,255,0.78); }
-.ios-widget-time { font-size: 32px; font-weight: 700; letter-spacing: -1px; line-height: 1.05; font-variant-numeric: tabular-nums; }
-.ios-widget-sub { font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.85); margin-top: 2px; }
-.ios-widget-logo { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(255,255,255,0.28); }
+.ios-w-notes-body {
+  flex: 1;
+  padding: 8px 10px;
+  font-size: 9px;
+  color: #9CA3AF;
+  font-weight: 500;
+}
+.ios-w-cal-body {
+  flex: 1;
+  padding: 10px 11px;
+  display: flex;
+  flex-direction: column;
+}
+.ios-w-cal-day { font-size: 8px; font-weight: 800; color: #EF4444; letter-spacing: 0.4px; }
+.ios-w-cal-num { font-size: 24px; font-weight: 500; color: #111827; line-height: 1.05; }
+.ios-w-cal-ev { margin-top: auto; font-size: 9px; color: #9CA3AF; font-weight: 500; }
 
-/* 4-Column iOS Home Grid */
+/* 4x4 Exact iOS Home Grid */
 .ios-grid {
-  margin-top: 20px;
+  margin-top: 10px;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 16px 8px;
+  gap: 9px 6px;
 }
 
 .ios-app {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
+  gap: 3px;
   background: none;
   border: none;
   color: #FFFFFF;
@@ -228,9 +271,9 @@
 .ios-app:active .ios-icon { transform: scale(0.90); }
 
 .ios-icon {
-  width: 50px;
-  height: 50px;
-  border-radius: 13px;
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -239,40 +282,37 @@
 }
 .ios-icon svg { width: 100%; height: 100%; display: block; }
 .ios-app span {
-  font-size: 9.5px;
+  font-size: 8.5px;
   font-weight: 500;
   color: rgba(255, 255, 255, 0.96);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
   letter-spacing: -0.1px;
+  white-space: nowrap;
 }
 
-/* iOS Page Dots */
-.ios-dots {
-  margin-top: auto;
-  margin-bottom: 10px;
-  display: flex;
-  justify-content: center;
-  gap: 5px;
+/* Search Pill */
+.ios-search-pill {
+  margin: auto auto 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  color: rgba(255, 255, 255, 0.95);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
 }
-.ios-dots span {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.35);
-}
-.ios-dots span.active { background: #FFFFFF; }
 
 /* Authentic iOS Frosted Dock */
 .ios-dock {
-  padding: 9px 10px;
-  border-radius: 26px;
-  background: rgba(255, 255, 255, 0.18);
+  padding: 8px 9px;
+  border-radius: 24px;
+  background: rgba(210, 214, 224, 0.34);
   border: 1px solid rgba(255, 255, 255, 0.22);
   display: flex;
   justify-content: space-around;
   align-items: center;
 }
-.ios-dock .ios-icon { width: 46px; height: 46px; border-radius: 12px; }
+.ios-dock .ios-icon { width: 44px; height: 44px; border-radius: 11px; }
 
 /* Sub-app Header */
 .ios-app-head {
@@ -435,4 +475,320 @@
   height: 4.5px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.85);
+}
+
+/* Search pill as button */
+button.ios-search-pill {
+  border: none;
+  cursor: pointer;
+  display: block;
+}
+
+/* Shared scrollable app container */
+.ios-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ios-scroll::-webkit-scrollbar { width: 3px; }
+.ios-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.25); border-radius: 99px; }
+
+.ios-mini-btn {
+  background: rgba(255, 255, 255, 0.16);
+  border: none;
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.ios-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* App Store Row */
+.as-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px;
+  border-radius: 14px;
+  background: rgba(18, 20, 26, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.as-row .ios-icon { width: 38px; height: 38px; border-radius: 9px; flex-shrink: 0; }
+.as-meta { flex: 1; min-width: 0; }
+.as-name { font-size: 11.5px; font-weight: 700; color: #FFFFFF; }
+.as-sub { font-size: 9px; color: #94A3B8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.as-actions { display: flex; flex-direction: column; gap: 3px; align-items: flex-end; }
+.as-btn {
+  border: none;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  background: #0A84FF;
+  color: #FFFFFF;
+}
+.as-btn.open { background: rgba(255, 255, 255, 0.18); color: #38BDF8; }
+.as-btn.installing { background: #374151; color: #FACC15; }
+.as-del {
+  background: none;
+  border: none;
+  color: #F87171;
+  font-size: 8.5px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+/* Social Feed Cards (YouTube / Insta / X / FB) */
+.soc-card {
+  border-radius: 14px;
+  background: rgba(18, 20, 26, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  padding: 9px;
+}
+.soc-head { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; }
+.soc-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 800;
+  color: #FFFFFF;
+  flex-shrink: 0;
+}
+.soc-user { font-size: 10.5px; font-weight: 700; color: #FFFFFF; }
+.soc-sub { font-size: 8.5px; color: #94A3B8; }
+.soc-text { font-size: 11px; color: #E5E7EB; line-height: 1.38; margin-bottom: 6px; word-break: break-word; }
+.soc-actions { display: flex; align-items: center; gap: 10px; }
+.soc-act {
+  background: rgba(255, 255, 255, 0.08);
+  border: none;
+  border-radius: 999px;
+  color: #CBD5E1;
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 3px 9px;
+  cursor: pointer;
+}
+.soc-act.liked { color: #FB7185; background: rgba(244, 63, 94, 0.18); }
+
+/* Instagram Photo Banner */
+.ig-photo {
+  height: 92px;
+  border-radius: 10px;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: flex-end;
+  padding: 8px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #FFFFFF;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+}
+
+/* Real YouTube App Styling */
+.yt-dark {
+  background: #0F0F0F;
+  margin: -10px -14px -6px;
+  padding: 10px 12px 6px;
+}
+.yt-search-row {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 6px;
+}
+.yt-go-btn {
+  border: none;
+  border-radius: 10px;
+  background: #FF0000;
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 0 11px;
+  cursor: pointer;
+}
+.yt-chips {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 6px;
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+.yt-chip {
+  border: none;
+  border-radius: 8px;
+  padding: 4px 9px;
+  font-size: 9.5px;
+  font-weight: 700;
+  background: #272727;
+  color: #F1F1F1;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.yt-chip.active { background: #F1F1F1; color: #0F0F0F; }
+.yt-status {
+  font-size: 9.5px;
+  color: #94A3B8;
+  text-align: center;
+  padding: 4px 0;
+}
+.ios-yt-player {
+  border-radius: 12px;
+  overflow: hidden;
+  background: #000000;
+  margin-bottom: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  flex-shrink: 0;
+}
+.ios-yt-player-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 7px;
+  background: #181818;
+}
+.ios-yt-frame { width: 100%; height: 146px; display: block; background: #000; }
+.yt-card {
+  background: #181818;
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  flex-shrink: 0;
+}
+.yt-thumb {
+  height: 118px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  background: #000;
+  overflow: hidden;
+}
+.yt-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.yt-play-badge {
+  position: absolute;
+  width: 38px;
+  height: 26px;
+  border-radius: 7px;
+  background: rgba(255, 0, 0, 0.9);
+  color: #FFFFFF;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.yt-dur {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.82);
+  color: #FFFFFF;
+  font-size: 8.5px;
+  font-weight: 700;
+}
+.yt-meta { padding: 7px 8px; }
+.yt-title {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #F1F1F1;
+  line-height: 1.28;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.yt-sub { font-size: 9px; color: #AAAAAA; margin-top: 2px; }
+
+/* Calculator */
+.calc-disp {
+  text-align: right;
+  font-size: 32px;
+  font-weight: 600;
+  padding: 16px 8px 10px;
+  color: #FFFFFF;
+  overflow: hidden;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.calc-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+  margin-top: auto;
+  margin-bottom: 6px;
+}
+.calc-btn {
+  height: 46px;
+  border-radius: 50%;
+  border: none;
+  background: #2C2C2E;
+  color: #FFFFFF;
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.calc-btn.fn { background: #636366; color: #FFFFFF; }
+.calc-btn.op { background: #FF9F0A; color: #FFFFFF; }
+.calc-btn.zero { grid-column: span 2; border-radius: 999px; }
+
+/* Music */
+.music-art {
+  width: 68px;
+  height: 68px;
+  border-radius: 16px;
+  margin: 0 auto;
+  background: linear-gradient(135deg, #FB7185, #BE123C);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  color: #FFFFFF;
+}
+.mu-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+/* Notes */
+.note-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  background: rgba(18, 20, 26, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 11px;
+  color: #F3F4F6;
 }
