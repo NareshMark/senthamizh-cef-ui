@@ -502,7 +502,9 @@
               <div class="ios-app-head" style="margin-bottom:5px;padding-bottom:6px;">
                 <button class="ios-back">&lsaquo; Home</button>
                 <span class="ios-app-title" style="font-style:italic;letter-spacing:0.2px;">Instagram</span>
-                <span id="ig-hdr-user" style="font-size:9px;color:#A1A1AA;max-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+                <button id="ig-dm-open" class="ios-mini-btn" title="Messages" style="display:flex;align-items:center;gap:3px;padding:3px 7px;">
+                  <svg viewBox="0 0 24 24" style="width:13px;height:13px;fill:#fff;"><path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/></svg>
+                </button>
               </div>
 
               <!-- SIGNUP / CREATE ACCOUNT VIEW -->
@@ -562,6 +564,26 @@
                 <div id="ig-prof-bio" style="font-size:9.5px;color:#A1A1AA;margin-bottom:8px;"></div>
                 <button id="ig-logout-btn" class="ios-list-btn" style="padding:7px 10px;justify-content:center;color:#F87171;">Switch / Edit Account</button>
                 <div id="ig-prof-grid" class="ig-prof-grid ios-scroll"></div>
+              </div>
+
+              <!-- DM INBOX PANE -->
+              <div id="ig-dm-pane" class="ig-pane">
+                <div style="font-size:11px;font-weight:800;margin-bottom:6px;">Messages</div>
+                <div id="ig-dm-list" class="ios-scroll"></div>
+              </div>
+
+              <!-- DM CHAT THREAD PANE -->
+              <div id="ig-chat-pane" class="ig-pane">
+                <div class="ig-chat-head">
+                  <button id="ig-chat-back" class="ios-mini-btn">&lsaquo;</button>
+                  <span id="ig-chat-user" style="font-size:11px;font-weight:800;">@user</span>
+                  <span style="width:24px;"></span>
+                </div>
+                <div id="ig-chat-msgs" class="ios-scroll ig-chat-msgs"></div>
+                <div class="ig-cmt-form" style="margin-top:6px;">
+                  <input id="ig-chat-inp" class="ig-cmt-inp" type="text" maxlength="160" placeholder="Message..." />
+                  <button id="ig-chat-send" class="ig-follow-btn">Send</button>
+                </div>
               </div>
 
               <!-- STORY VIEWER OVERLAY -->

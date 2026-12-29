@@ -498,6 +498,10 @@
     { user: "lspd_chennai", text: "Night patrol active near Central Bank.", bg: "linear-gradient(160deg,#0284c7,#1e1b4b)" },
   ]);
   let igPane = "home";
+  let igDms = loadJSON("srr_ig_dms", {
+    senthamizh_rp: [{ from: "senthamizh_rp", text: "Welcome to Senthamizh RE-RISE! DM anytime.", time: "10:00" }],
+  });
+  let igChatTarget = null;
   const IG_BGS = [
     "linear-gradient(135deg,#f58529,#dd2a7b)",
     "linear-gradient(135deg,#0284c7,#0f172a)",
@@ -511,7 +515,7 @@
     $("ig-bottom-nav")?.classList.toggle("hidden", !loggedIn);
     if ($("ig-hdr-user")) $("ig-hdr-user").textContent = loggedIn ? "@" + igAccount.user : "";
 
-    ["auth", "home", "search", "create", "profile"].forEach((p) => {
+    ["auth", "home", "search", "create", "profile", "dm", "chat"].forEach((p) => {
       $(`ig-${p}-pane`)?.classList.toggle("active", loggedIn ? p === name : p === "auth");
     });
     document.querySelectorAll("[data-ig-nav]").forEach((b) => {
@@ -524,6 +528,57 @@
     if (name === "home") { renderIgStories(); renderIgFeed(); }
     if (name === "search") renderIgSearch();
     if (name === "profile") renderIgProfile();
+    if (name === "dm") renderIgDmInbox();
+    if (name === "chat") renderIgChat();
+  }
+
+  function openIgChat(username) {
+    igChatTarget = username;
+    if (!igDms[username]) igDms[username] = [];
+    igSetPane("chat");
+  }
+
+  function renderIgDmInbox() {
+    const list = $("ig-dm-list");
+    if (!list) return;
+    list.innerHTML = "";
+    igUsers.filter((u) => !igAccount || u.user !== igAccount.user).forEach((u) => {
+      const msgs = igDms[u.user] || [];
+      const last = msgs.length ? msgs[msgs.length - 1].text : "Tap to start chat";
+      const row = document.createElement("div");
+      row.className = "ig-user-row";
+      row.style.cursor = "pointer";
+      row.innerHTML = `
+        <div class="soc-avatar" style="background:linear-gradient(135deg,#f58529,#dd2a7b);width:32px;height:32px;">${esc(u.user[0].toUpperCase())}</div>
+        <div style="flex:1;min-width:0;">
+          <div class="soc-user">@${esc(u.user)}</div>
+          <div class="soc-sub">${esc(last)}</div>
+        </div>
+        <span style="font-size:12px;color:#71717A;">&rsaquo;</span>`;
+      row.addEventListener("click", () => openIgChat(u.user));
+      list.appendChild(row);
+    });
+  }
+
+  function renderIgChat() {
+    if (!igChatTarget) return igSetPane("dm");
+    if ($("ig-chat-user")) $("ig-chat-user").textContent = "@" + igChatTarget;
+    const box = $("ig-chat-msgs");
+    if (!box) return;
+    const msgs = igDms[igChatTarget] || [];
+    box.innerHTML = "";
+    if (!msgs.length) {
+      box.innerHTML = `<div class="yt-status">Say hi to @${esc(igChatTarget)}!</div>`;
+      return;
+    }
+    msgs.forEach((m) => {
+      const me = igAccount && m.from === igAccount.user;
+      const el = document.createElement("div");
+      el.className = `ig-msg ${me ? "me" : "them"}`;
+      el.innerHTML = `${esc(m.text)}<div class="ig-msg-time">${esc(m.time || "")}</div>`;
+      box.appendChild(el);
+    });
+    box.scrollTop = box.scrollHeight;
   }
 
   function renderIgStories() {
@@ -628,8 +683,11 @@
           <div class="soc-user">@${esc(u.user)}</div>
           <div class="soc-sub">${esc(u.name)} · ${u.followers} followers</div>
         </div>
-        <button class="ig-follow-btn ${u.following ? "on" : ""}">${u.following ? "Following" : "Follow"}</button>`;
-      row.querySelector(".ig-follow-btn").addEventListener("click", () => {
+        <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end;">
+          <button class="ig-follow-btn ${u.following ? "on" : ""}" data-a="follow">${u.following ? "Following" : "Follow"}</button>
+          <button class="ig-follow-btn on" style="padding:3px 9px;font-size:8.5px;" data-a="dm">Message</button>
+        </div>`;
+      row.querySelector("[data-a='follow']").addEventListener("click", () => {
         if (realIdx < 0) return;
         igUsers[realIdx].following = !igUsers[realIdx].following;
         igUsers[realIdx].followers += igUsers[realIdx].following ? 1 : -1;
@@ -637,6 +695,7 @@
         emit("ig:follow", JSON.stringify({ target: u.user, follow: igUsers[realIdx].following }));
         renderIgSearch();
       });
+      row.querySelector("[data-a='dm']").addEventListener("click", () => openIgChat(u.user));
       list.appendChild(row);
     });
   }
@@ -1033,6 +1092,27 @@
       igSetPane("home");
     });
     $("ig-sv-close")?.addEventListener("click", () => $("ig-story-viewer")?.classList.add("hidden"));
+    $("ig-dm-open")?.addEventListener("click", () => {
+      if (!igAccount) return igSetPane("auth");
+      igSetPane("dm");
+    });
+    $("ig-chat-back")?.addEventListener("click", () => igSetPane("dm"));
+    const sendIgDm = () => {
+      const inp = $("ig-chat-inp");
+      const text = (inp?.value || "").trim();
+      if (!text || !igAccount || !igChatTarget) return;
+      const time = new Date().toTimeString().slice(0, 5);
+      if (!igDms[igChatTarget]) igDms[igChatTarget] = [];
+      igDms[igChatTarget].push({ from: igAccount.user, text, time });
+      saveJSON("srr_ig_dms", igDms);
+      emit("ig:dm", JSON.stringify({ to: igChatTarget, from: igAccount.user, text, time }));
+      inp.value = "";
+      renderIgChat();
+    };
+    $("ig-chat-send")?.addEventListener("click", sendIgDm);
+    $("ig-chat-inp")?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); sendIgDm(); }
+    });
 
     // X
     $("x-post-btn")?.addEventListener("click", () => {
