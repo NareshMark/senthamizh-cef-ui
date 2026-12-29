@@ -1,12 +1,12 @@
 /* =====================================================================
-   Senthamizh RE-RISE — iPhone 18 Pro Max (iOS 27 Liquid Glass UI)
-   0% lag: pure CSS gradients, transforms & opacity (zero backdrop-filter!)
+   Senthamizh RE-RISE — Authentic iPhone 18 Pro Max (iOS 27)
+   Real Apple-style SVG icons, ultra-thin titanium bezel, 0% lag!
    ===================================================================== */
 
 .iphone-wrap {
   position: fixed;
   right: 26px;
-  bottom: 24px;
+  bottom: 22px;
   z-index: 65;
   pointer-events: auto;
   will-change: transform, opacity;
@@ -14,18 +14,28 @@
 }
 
 @keyframes iphoneSlideUp {
-  from { opacity: 0; transform: translate3d(0, 60px, 0) scale(0.96); }
+  from { opacity: 0; transform: translate3d(0, 64px, 0) scale(0.96); }
   to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 
+/* Brushed Desert Titanium Frame */
 .iphone-frame {
   position: relative;
-  width: 282px;
-  height: 576px;
-  border-radius: 44px;
-  padding: 9px;
-  background: linear-gradient(145deg, #4b433b, #23201d 42%, #3a342e);
-  border: 2px solid rgba(255, 232, 204, 0.28);
+  width: 288px;
+  height: 590px;
+  border-radius: 48px;
+  padding: 3px;
+  background: linear-gradient(155deg, #c9b59c 0%, #6e5f4e 22%, #3a332c 50%, #9b8871 78%, #4d4338 100%);
+  box-sizing: border-box;
+}
+
+/* Inner OLED Black Bezel */
+.iphone-bezel {
+  width: 100%;
+  height: 100%;
+  border-radius: 45px;
+  padding: 7px;
+  background: #050506;
   box-sizing: border-box;
 }
 
@@ -33,135 +43,175 @@
 .iphone-frame::before {
   content: "";
   position: absolute;
-  left: -4px;
-  top: 118px;
+  left: -3px;
+  top: 112px;
   width: 3px;
-  height: 46px;
-  border-radius: 3px 0 0 3px;
-  background: #5a5046;
+  height: 28px;
+  border-radius: 2px 0 0 2px;
+  background: linear-gradient(180deg, #b8a389, #6b5c4b);
+  box-shadow: 0 40px 0 #7b6b59, 0 88px 0 #7b6b59;
 }
 .iphone-frame::after {
   content: "";
   position: absolute;
-  right: -4px;
-  top: 146px;
+  right: -3px;
+  top: 148px;
   width: 3px;
   height: 68px;
-  border-radius: 0 3px 3px 0;
-  background: #5a5046;
+  border-radius: 0 2px 2px 0;
+  background: linear-gradient(180deg, #b8a389, #6b5c4b);
 }
 
 .iphone-screen {
   position: relative;
   width: 100%;
   height: 100%;
-  border-radius: 36px;
+  border-radius: 39px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  background: radial-gradient(circle at 20% 18%, #3b2a1e 0%, #141720 48%, #090b10 100%);
+  background: #0b0d12;
   color: #FFFFFF;
-  font-family: -apple-system, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
 }
 
-/* iOS 27 Wallpapers */
-.iphone-screen.wp-titanium { background: radial-gradient(circle at 22% 18%, #6e4e35 0%, #242124 44%, #0b0d12 100%); }
-.iphone-screen.wp-ocean    { background: radial-gradient(circle at 75% 15%, #0284c7 0%, #0f172a 52%, #050811 100%); }
-.iphone-screen.wp-orange   { background: radial-gradient(circle at 30% 20%, #ea580c 0%, #3b170b 46%, #0b0d12 100%); }
-.iphone-screen.wp-midnight { background: radial-gradient(circle at 50% 15%, #312e81 0%, #0f172a 55%, #04060b 100%); }
+/* iOS 27 Layered Mesh Wallpapers */
+.iphone-screen.wp-titanium {
+  background:
+    radial-gradient(ellipse at 25% 18%, rgba(214, 168, 124, 0.72) 0%, transparent 52%),
+    radial-gradient(ellipse at 82% 72%, rgba(120, 82, 52, 0.65) 0%, transparent 55%),
+    radial-gradient(ellipse at 50% 45%, rgba(62, 54, 48, 0.9) 0%, #090a0e 78%);
+}
+.iphone-screen.wp-ocean {
+  background:
+    radial-gradient(ellipse at 20% 20%, rgba(56, 189, 248, 0.75) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 78%, rgba(37, 99, 235, 0.72) 0%, transparent 55%),
+    linear-gradient(160deg, #0b1930 0%, #040812 100%);
+}
+.iphone-screen.wp-orange {
+  background:
+    radial-gradient(ellipse at 28% 22%, rgba(251, 146, 60, 0.85) 0%, transparent 52%),
+    radial-gradient(ellipse at 75% 75%, rgba(194, 65, 12, 0.75) 0%, transparent 55%),
+    linear-gradient(165deg, #271007 0%, #090606 100%);
+}
+.iphone-screen.wp-midnight {
+  background:
+    radial-gradient(ellipse at 30% 18%, rgba(129, 140, 248, 0.68) 0%, transparent 52%),
+    radial-gradient(ellipse at 78% 72%, rgba(192, 132, 252, 0.45) 0%, transparent 54%),
+    linear-gradient(170deg, #121029 0%, #05050a 100%);
+}
 
-/* Status Bar + Dynamic Island */
+/* Status Bar + Authentic Dynamic Island */
 .ios-status {
-  height: 36px;
-  padding: 10px 18px 0;
+  height: 40px;
+  padding: 8px 18px 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
+  letter-spacing: -0.2px;
   flex-shrink: 0;
   z-index: 4;
 }
 
 .ios-island {
-  width: 86px;
-  height: 22px;
+  position: relative;
+  width: 82px;
+  height: 24px;
   border-radius: 999px;
   background: #000000;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
+  padding-right: 7px;
   gap: 5px;
-  font-size: 9px;
-  font-weight: 700;
-  color: #E2E8F0;
 }
-.ios-island-dot {
-  width: 6px;
-  height: 6px;
+.ios-island-cam {
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  background: #10B981;
+  background: radial-gradient(circle at 35% 35%, #2a3a5e 0%, #0b0f1a 60%, #000 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.ios-island-sensor {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #141923;
 }
 
 .ios-indicators {
   display: flex;
   align-items: center;
-  gap: 5px;
-  font-size: 10px;
+  gap: 4px;
+}
+.ios-indicators svg {
+  width: 13px;
+  height: 11px;
+  fill: #FFFFFF;
 }
 .ios-batt {
-  width: 20px;
+  position: relative;
+  width: 21px;
   height: 10px;
   border-radius: 3px;
-  border: 1px solid rgba(255, 255, 255, 0.65);
-  padding: 1px;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  padding: 1.5px;
   display: flex;
+  box-sizing: border-box;
+}
+.ios-batt::after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  top: 2.5px;
+  width: 2px;
+  height: 4px;
+  border-radius: 0 1px 1px 0;
+  background: rgba(255, 255, 255, 0.65);
 }
 .ios-batt span {
-  width: 85%;
+  width: 82%;
   height: 100%;
   border-radius: 1.5px;
-  background: #22C55E;
+  background: #FFFFFF;
 }
 
-/* View container */
+/* Body */
 .ios-body {
   flex: 1;
   position: relative;
   overflow: hidden;
-  padding: 10px 14px 8px;
+  padding: 10px 14px 6px;
   display: flex;
   flex-direction: column;
 }
-
-.ios-view {
-  display: none;
-  flex-direction: column;
-  height: 100%;
-}
+.ios-view { display: none; flex-direction: column; height: 100%; }
 .ios-view.active { display: flex; }
 
-/* Home Screen Clock Widget (iOS 27 Glass) */
+/* Authentic iOS Top Widget */
 .ios-widget {
-  margin-top: 6px;
-  padding: 12px 14px;
-  border-radius: 20px;
-  background: rgba(255, 255, 255, 0.11);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  margin-top: 8px;
+  padding: 13px 15px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
-.ios-widget-time { font-size: 28px; font-weight: 800; letter-spacing: -0.8px; line-height: 1; font-variant-numeric: tabular-nums; }
-.ios-widget-sub { font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.78); margin-top: 2px; }
-.ios-widget-logo { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; }
+.ios-widget-date { font-size: 9px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: rgba(255,255,255,0.78); }
+.ios-widget-time { font-size: 32px; font-weight: 700; letter-spacing: -1px; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.ios-widget-sub { font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.85); margin-top: 2px; }
+.ios-widget-logo { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(255,255,255,0.28); }
 
-/* Home App Grid */
+/* 4-Column iOS Home Grid */
 .ios-grid {
-  margin-top: 18px;
+  margin-top: 20px;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px 10px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px 8px;
 }
 
 .ios-app {
@@ -173,39 +223,56 @@
   border: none;
   color: #FFFFFF;
   cursor: pointer;
+  padding: 0;
 }
-.ios-app:active .ios-icon { transform: scale(0.92); }
+.ios-app:active .ios-icon { transform: scale(0.90); }
 
 .ios-icon {
-  width: 54px;
-  height: 54px;
-  border-radius: 15px;
+  width: 50px;
+  height: 50px;
+  border-radius: 13px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 24px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  overflow: hidden;
   transition: transform 0.1s ease;
 }
-.ios-icon.phone   { background: linear-gradient(145deg, #34D399, #059669); }
-.ios-icon.sms     { background: linear-gradient(145deg, #60A5FA, #2563EB); }
-.ios-icon.bank    { background: linear-gradient(145deg, #FBBF24, #D97706); }
-.ios-icon.gps     { background: linear-gradient(145deg, #FB7185, #E11D48); }
-.ios-icon.camera  { background: linear-gradient(145deg, #64748B, #334155); }
-.ios-icon.set     { background: linear-gradient(145deg, #475569, #1E293B); }
-.ios-app span { font-size: 10px; font-weight: 600; color: rgba(255, 255, 255, 0.92); }
+.ios-icon svg { width: 100%; height: 100%; display: block; }
+.ios-app span {
+  font-size: 9.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.96);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+  letter-spacing: -0.1px;
+}
 
-/* Bottom Dock */
-.ios-dock {
+/* iOS Page Dots */
+.ios-dots {
   margin-top: auto;
-  padding: 9px 12px;
-  border-radius: 24px;
-  background: rgba(255, 255, 255, 0.13);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+}
+.ios-dots span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+}
+.ios-dots span.active { background: #FFFFFF; }
+
+/* Authentic iOS Frosted Dock */
+.ios-dock {
+  padding: 9px 10px;
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   display: flex;
   justify-content: space-around;
+  align-items: center;
 }
-.ios-dock .ios-icon { width: 44px; height: 44px; border-radius: 13px; font-size: 20px; }
+.ios-dock .ios-icon { width: 46px; height: 46px; border-radius: 12px; }
 
 /* Sub-app Header */
 .ios-app-head {
@@ -214,83 +281,84 @@
   justify-content: space-between;
   padding-bottom: 10px;
   margin-bottom: 10px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
 }
 .ios-back {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.14);
   border: none;
   color: #FFFFFF;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   padding: 4px 10px;
   border-radius: 999px;
   cursor: pointer;
 }
-.ios-app-title { font-size: 14px; font-weight: 800; }
+.ios-app-title { font-size: 14px; font-weight: 700; letter-spacing: -0.2px; }
 
-/* Keypad (Phone App) */
+/* Keypad (iOS Phone App) */
 .ios-dial-display {
   width: 100%;
-  padding: 10px 8px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(0, 0, 0, 0.35);
+  padding: 12px 8px;
+  border-radius: 14px;
+  border: none;
+  background: transparent;
   color: #FFFFFF;
-  font-size: 20px;
-  font-weight: 700;
+  font-size: 24px;
+  font-weight: 500;
   text-align: center;
   letter-spacing: 1px;
   outline: none;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
   user-select: text;
 }
 .ios-keypad {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  padding: 0 10px;
+  grid-template-columns: repeat(3, 56px);
+  justify-content: center;
+  gap: 11px 16px;
 }
 .ios-key {
-  height: 46px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.12);
+  border: none;
+  background: rgba(255, 255, 255, 0.16);
   color: #FFFFFF;
-  font-size: 18px;
-  font-weight: 600;
+  font-size: 22px;
+  font-weight: 400;
   cursor: pointer;
 }
-.ios-key:hover { background: rgba(255, 255, 255, 0.22); }
+.ios-key:hover { background: rgba(255, 255, 255, 0.28); }
 .ios-call-row {
-  margin-top: 14px;
+  margin-top: 16px;
   display: flex;
   justify-content: center;
-  gap: 14px;
+  gap: 12px;
 }
 .ios-call-btn {
-  padding: 10px 20px;
+  padding: 10px 18px;
   border-radius: 999px;
   border: none;
   color: #FFFFFF;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
 }
-.ios-call-btn.green { background: #16A34A; }
-.ios-call-btn.red   { background: #DC2626; }
+.ios-call-btn.green { background: #34C759; }
+.ios-call-btn.red   { background: #FF3B30; }
 
-/* Inputs / Cards */
+/* Cards / Inputs */
 .ios-card {
-  background: rgba(255, 255, 255, 0.10);
+  background: rgba(18, 20, 26, 0.56);
   border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 16px;
+  border-radius: 18px;
   padding: 12px;
   margin-bottom: 10px;
 }
 .ios-input, .ios-textarea {
   width: 100%;
-  padding: 9px 10px;
-  border-radius: 11px;
+  padding: 9px 11px;
+  border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(0, 0, 0, 0.35);
   color: #FFFFFF;
@@ -299,55 +367,54 @@
   margin-bottom: 8px;
   user-select: text;
 }
-.ios-textarea { height: 110px; resize: none; }
+.ios-textarea { height: 112px; resize: none; }
 .ios-btn-full {
   width: 100%;
   padding: 10px;
   border-radius: 12px;
   border: none;
-  background: #2563EB;
+  background: #007AFF;
   color: #FFFFFF;
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
 }
-.ios-btn-full.orange { background: #FF6B00; }
 
-/* Bank App */
+/* Apple Wallet Card */
 .ios-bank-card {
   border-radius: 18px;
-  padding: 16px;
-  background: linear-gradient(135deg, #FF6B00, #9A3412);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 18px 16px;
+  background: linear-gradient(135deg, #1c1c1e 0%, #3a2d1f 55%, #b45309 100%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   margin-bottom: 12px;
 }
-.ios-bank-label { font-size: 10px; font-weight: 700; opacity: 0.85; letter-spacing: 0.8px; }
-.ios-bank-bal { font-size: 24px; font-weight: 900; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.ios-bank-label { font-size: 9.5px; font-weight: 700; opacity: 0.78; letter-spacing: 0.8px; }
+.ios-bank-bal { font-size: 26px; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; letter-spacing: -0.5px; }
 
 /* GPS List */
 .ios-list-btn {
   width: 100%;
   text-align: left;
-  padding: 11px 12px;
-  border-radius: 13px;
+  padding: 11px 13px;
+  border-radius: 14px;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.10);
+  background: rgba(18, 20, 26, 0.56);
   color: #FFFFFF;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   margin-bottom: 7px;
   cursor: pointer;
   display: flex;
   justify-content: space-between;
 }
-.ios-list-btn:hover { background: rgba(255, 107, 0, 0.28); border-color: #FF6B00; }
+.ios-list-btn:hover { background: rgba(255, 107, 0, 0.30); border-color: #FF6B00; }
 
 /* Wallpaper swatches */
 .ios-wp-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 .ios-wp-btn {
-  padding: 10px 6px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 11px 6px;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
   color: #FFFFFF;
   font-size: 11px;
   font-weight: 700;
@@ -356,7 +423,7 @@
 
 /* Home Indicator Bar */
 .ios-home-bar-wrap {
-  height: 18px;
+  height: 20px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -364,8 +431,8 @@
   flex-shrink: 0;
 }
 .ios-home-bar {
-  width: 104px;
-  height: 4px;
+  width: 106px;
+  height: 4.5px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.85);
 }

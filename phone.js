@@ -132,8 +132,17 @@
       btn.addEventListener("click", () => setWallpaper(btn.dataset.wp));
     });
 
-    // ESC closes phone
+    // F1 toggles phone, ESC closes phone
     document.addEventListener("keydown", (e) => {
+      if (e.key === "F1") {
+        e.preventDefault();
+        if (phoneState.open) {
+          closePhone(true);
+        } else {
+          emit("phone:toggle", "1");
+        }
+        return;
+      }
       if (e.key === "Escape" && phoneState.open) {
         e.preventDefault();
         closePhone(true);
