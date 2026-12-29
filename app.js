@@ -457,7 +457,121 @@ function handleEvent(event, data) {
     case "char:hide":
       $("char-screen").classList.add("hidden");
       break;
+
+    case "notify:show":
+      showNotify(data.type || "info", data.title || "Notification", data.message || "", Number(data.duration || 4000));
+      break;
+
+    case "progress:start":
+      startProgress(data.label || "Working...", Number(data.duration || 3000));
+      break;
+
+    case "progress:stop":
+      stopProgress();
+      break;
   }
+}
+
+// ---------- FIVEM TOAST NOTIFICATIONS ----------
+const NOTIFY_ICONS = { success: "✓", error: "✕", warning: "!", info: "i" };
+
+function showNotify(type, title, message, duration = 4000) {
+  const stack = $("notify-stack");
+  if (!stack) return;
+  const t = NOTIFY_ICONS[type] ? type : "info";
+
+  // Keep max 5 visible notifications for clean screen & 0% lag
+  while (stack.children.length >= 5) {
+    stack.removeChild(stack.firstChild);
+  }
+
+  const toast = document.createElement("div");
+  toast.className = `notify-toast ${t}`;
+
+  const icon = document.createElement("div");
+  icon.className = "notify-icon";
+  icon.textContent = NOTIFY_ICONS[t];
+
+  const content = document.createElement("div");
+  content.className = "notify-content";
+
+  const titleEl = document.createElement("div");
+  titleEl.className = "notify-title";
+  titleEl.textContent = title;
+
+  const msgEl = document.createElement("div");
+  msgEl.className = "notify-msg";
+  msgEl.textContent = message;
+
+  content.appendChild(titleEl);
+  if (message) content.appendChild(msgEl);
+
+  const bar = document.createElement("div");
+  bar.className = "notify-bar";
+  bar.style.transition = `transform ${duration}ms linear`;
+  bar.style.transform = "scaleX(1)";
+
+  toast.appendChild(icon);
+  toast.appendChild(content);
+  toast.appendChild(bar);
+  stack.appendChild(toast);
+
+  // Trigger smooth GPU bar countdown
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      bar.style.transform = "scaleX(0)";
+    });
+  });
+
+  setTimeout(() => {
+    toast.classList.add("out");
+    setTimeout(() => toast.remove(), 200);
+  }, duration);
+}
+
+// ---------- FIVEM PROGRESS BAR ----------
+let progRafId = null;
+
+function stopProgress() {
+  if (progRafId) {
+    cancelAnimationFrame(progRafId);
+    progRafId = null;
+  }
+  const wrap = $("progress-wrap");
+  if (wrap) wrap.classList.add("hidden");
+}
+
+function startProgress(label, duration = 3000) {
+  stopProgress();
+  const wrap = $("progress-wrap");
+  const fill = $("progress-fill");
+  const pctEl = $("progress-pct");
+  const lblEl = $("progress-label");
+  if (!wrap || !fill || !pctEl || !lblEl) return;
+
+  lblEl.textContent = label || "Working...";
+  pctEl.textContent = "0%";
+  fill.style.width = "0%";
+  wrap.classList.remove("hidden");
+
+  const start = performance.now();
+  const total = Math.max(200, Number(duration) || 3000);
+
+  const tick = (now) => {
+    const pct = Math.min(100, ((now - start) / total) * 100);
+    fill.style.width = pct.toFixed(1) + "%";
+    pctEl.textContent = Math.round(pct) + "%";
+    if (pct < 100) {
+      progRafId = requestAnimationFrame(tick);
+    } else {
+      progRafId = null;
+      setTimeout(() => {
+        wrap.classList.add("hidden");
+        emitRawToGame("progress:done", "1");
+      }, 180);
+    }
+  };
+  progRafId = requestAnimationFrame(tick);
 }
 
 const CHAR_CATS = ["Skins", "Masks", "Glasses", "Caps", "Back", "Other", "Outfits"];
@@ -549,6 +663,8 @@ if (typeof window.cef !== "undefined" && typeof window.cef.on === "function") {
     "speedo:show", "speedo:hide", "speedo:update",
     "inv:show", "inv:hide",
     "char:show", "char:hide",
+    "notify:show",
+    "progress:start", "progress:stop",
   ].forEach((ev) => {
     window.cef.on(ev, (payload) => handleEvent(ev, payload));
   });
@@ -678,6 +794,19 @@ if (location.search.includes("preview=") || !isInGame) {
   makeBtn("Character Creator", () => {
     handleEvent("inv:hide");
     handleEvent("char:show", { cat: 0, idx: 0, count: 48, price: 500, itemName: "Skins 1" });
+  });
+  makeBtn("Notify Test", () => {
+    const samples = [
+      ["success", "Payment Received", "+$500 salary deposited to your bank."],
+      ["info", "Vehicle Locked", "Your NRG-500 is now locked."],
+      ["warning", "Low Fuel", "Refuel your vehicle soon (12%)."],
+      ["error", "Access Denied", "You don't have the required key."],
+    ];
+    const [type, title, msg] = samples[Math.floor(Math.random() * samples.length)];
+    showNotify(type, title, msg, 4000);
+  });
+  makeBtn("Progress Bar", () => {
+    startProgress("Repairing Vehicle...", 3500);
   });
   makeBtn("HUD", applySim);
   document.body.appendChild(bar);
