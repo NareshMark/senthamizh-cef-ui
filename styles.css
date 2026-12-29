@@ -119,7 +119,7 @@ html, body {
 /* ---------- FIVEM / OX_LIB TOAST NOTIFICATIONS (0% lag: no blur, GPU only) ---------- */
 .notify-stack {
   position: fixed;
-  top: 96px;
+  top: 170px;
   right: 20px;
   width: 280px;
   display: flex;
